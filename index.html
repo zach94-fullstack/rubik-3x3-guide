@@ -58,51 +58,64 @@
   .wrap {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding-bottom: 24px;
-  }
-  .wrap.standalone {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 20px 24px 40px;
+    min-height: 100%;
   }
 
-  /* Header shell */
-  .top-shell {
+  /* Sticky Compact Top Utility Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     background: var(--card, #f8fafc);
-    border: 1px solid var(--border, #e2e8f0);
-    border-radius: var(--radius, 12px);
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 13px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   }
-
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11.5px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--good-bg);
-    color: var(--good-fg);
-    border: 1px solid var(--good-bd);
-    margin-bottom: 6px;
-  }
-
-  h1 { margin: 0; font-size: 21px; line-height: 1.28; letter-spacing: -0.02em; }
-  .subtitle { margin: 5px 0 0; font-size: 13.8px; color: var(--muted-foreground, #52525b); }
-
-  .controls-bar {
+  .topbar-inner {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 10px 20px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--border, #e2e8f0);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb, #16a34a);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted-foreground, #64748b);
+    line-height: 1.2;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
 
   .seg-group {
@@ -110,9 +123,9 @@
     flex-wrap: wrap;
     background: var(--muted, #f1f5f9);
     border: 1px solid var(--border, #e2e8f0);
-    border-radius: 9px;
-    padding: 3px;
-    gap: 3px;
+    border-radius: 8px;
+    padding: 2.5px;
+    gap: 2px;
   }
 
   .seg-btn {
@@ -120,9 +133,9 @@
     background: transparent;
     color: var(--muted-foreground, #475569);
     font-family: inherit;
-    font-size: 12.4px;
+    font-size: 12px;
     font-weight: 700;
-    padding: 6px 11px;
+    padding: 5px 10px;
     border-radius: 6px;
     cursor: pointer;
     transition: all 0.14s;
@@ -136,43 +149,85 @@
 
   .progress-track {
     width: 100%;
-    height: 7px;
-    border-radius: 999px;
+    height: 4px;
     background: var(--muted, #e2e8f0);
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
     width: 0%;
-    border-radius: 999px;
     background: linear-gradient(90deg, #2563eb, #16a34a);
     transition: width 0.25s ease;
   }
 
-  /* 5-phase × 13-step stepper */
-  .phase-map {
+  /* Multi-Column Desktop App Shell: Persistent Left Sidebar + Wide Main Workspace */
+  .app-layout {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 18px 20px 44px;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: 266px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 12px);
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sidebar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+  }
+  .sidebar-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground, #475569);
+  }
+
+  /* Phase Map inside Sidebar (vertical stack on desktop, multi-col strip on tablet/mobile) */
+  .phase-map {
+    display: flex;
+    flex-direction: column;
     gap: 10px;
   }
   .phase-group {
     background: var(--background, #ffffff);
     border: 1px solid var(--border, #e2e8f0);
-    border-radius: 10px;
-    padding: 10px 11px;
+    border-radius: 9px;
+    padding: 9px 10px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .phase-lbl {
-    font-size: 11px;
+    font-size: 10.8px;
     font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
     color: var(--muted-foreground, #64748b);
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-  .step-pills { display: flex; flex-direction: column; gap: 5px; }
+  .step-pills { display: flex; flex-direction: column; gap: 4px; }
   .s-pill {
     display: flex;
     align-items: center;
@@ -182,9 +237,9 @@
     font-family: inherit;
     font-size: 12.2px;
     font-weight: 600;
-    padding: 6px 8px;
+    padding: 5.5px 8px;
     border-radius: 7px;
-    border: 1px solid var(--border, #e2e8f0);
+    border: 1px solid transparent;
     background: var(--card, #f8fafc);
     color: var(--foreground, #171717);
     cursor: pointer;
@@ -210,6 +265,53 @@
   }
   .s-pill.active .s-num { background: rgba(255,255,255,0.22); }
   .s-pill.done:not(.active) .s-num { background: var(--good-fg); color: #fff; }
+
+  /* Inner Multi-Column Layouts (Master-Detail Splits) */
+  .rescue-split {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .rescue-split .rescue-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .studio-split {
+    display: grid;
+    grid-template-columns: 385px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .studio-stage {
+    position: sticky;
+    top: 72px;
+  }
+  .studio-stage .sim-body {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .studio-catalog {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  @media (max-width: 1240px) {
+    .studio-split { grid-template-columns: 1fr; }
+    .studio-stage { position: static; }
+    .studio-stage .sim-body { grid-template-columns: auto 1fr; }
+    .rescue-split { grid-template-columns: 1fr; }
+    .rescue-split .rescue-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  }
+  @media (max-width: 980px) {
+    .app-layout { grid-template-columns: 1fr; padding: 14px 14px 36px; gap: 14px; }
+    .sidebar { position: static; max-height: none; overflow: visible; }
+    .phase-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+  }
 
   /* Step Panels */
   .steps-container { display: flex; flex-direction: column; gap: 20px; }
@@ -598,40 +700,49 @@
 <body>
 <div class="wrap" id="app-wrap">
 
-  <!-- TOP HEADER + CONTROLS + 13-STEP MAP -->
-  <header class="top-shell">
-    <div>
-      <div class="eyebrow">Dành riêng cho người mới chưa từng giải Rubik · 100% Tiếng Việt dễ hiểu</div>
-      <h1>Học Giải Rubik 3×3 Từ Số 0 — Nhìn Mũi Tên 3D Là Xoay Được</h1>
-      <p class="subtitle">Không dùng ký hiệu viết tắt khó hiểu. Mọi bước xoay đều hiện bằng <strong>lời hướng dẫn tiếng Việt + mũi tên vẽ trực tiếp lên khối Rubik 3D</strong>, chia làm <strong>13 bước nhỏ</strong> đi từ dễ đến hoàn thành.</p>
-    </div>
+  <!-- STICKY COMPACT TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">3×3</span>
+        <div>
+          <h1>Học Giải Rubik 3×3 Từ Số 0</h1>
+          <div class="brand-sub">Lộ trình 13 bước · Khối 3D xoay 60fps &amp; Tiếng Việt dễ hiểu</div>
+        </div>
+      </div>
 
-    <div class="controls-bar">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <div class="controls-bar">
         <div class="seg-group" role="tablist" aria-label="Chế độ xem">
-          <button class="seg-btn active" id="mode-focus">🎯 Học từng bước (1/13)</button>
+          <button class="seg-btn active" id="mode-focus">🎯 Từng bước</button>
           <button class="seg-btn" id="mode-all">📋 Xem hết 13 bước</button>
         </div>
         <div class="seg-group" role="group" aria-label="Hiển thị tên động tác">
-          <button class="seg-btn active" id="lang-plain">🗣️ Chỉ Tiếng Việt</button>
-          <button class="seg-btn" id="lang-codes">🔤 Kèm chữ viết tắt (R, U...)</button>
+          <button class="seg-btn active" id="lang-plain">🗣️ Tiếng Việt</button>
+          <button class="seg-btn" id="lang-codes">🔤 Kèm ký hiệu (R, U)</button>
         </div>
         <div class="seg-group" role="group" aria-label="Tốc độ xoay 3D">
-          <button class="seg-btn active" id="spd-slow">🐢 Xoay chậm</button>
-          <button class="seg-btn" id="spd-fast">⚡ Xoay nhanh</button>
+          <button class="seg-btn active" id="spd-slow">🐢 Chậm</button>
+          <button class="seg-btn" id="spd-fast">⚡ Nhanh</button>
         </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
-        <span class="tag info" id="step-progress-chip">Đã xong: 0 / 13 bước</span>
-        <span class="tag good" id="alg-progress-chip">Tầng trên: 0 / 16 mẫu</span>
-      </div>
     </div>
-
     <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-    <div class="phase-map" id="phase-map"></div>
   </header>
 
-  <main class="steps-container focus-mode" id="steps-container">
+  <!-- MULTI-COLUMN APP WORKSPACE: PERSISTENT SIDEBAR + MAIN LEARNING AREA -->
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="Lộ trình 13 bước">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Lộ trình 13 bước</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <span class="tag info" id="step-progress-chip">Đã xong: 0 / 13</span>
+          <span class="tag good" id="alg-progress-chip">0 / 16 mẫu</span>
+        </div>
+      </div>
+      <div class="phase-map" id="phase-map"></div>
+    </aside>
+
+    <main class="steps-container focus-mode" id="steps-container">
 
     <!-- ==================== BƯỚC 1 ==================== -->
     <article class="step-panel is-active" data-step="1">
@@ -805,32 +916,34 @@
         Hãy tưởng tượng mặt Đáy là <strong>bãi đỗ xe xoay tròn có 4 chỗ đậu</strong> (Trước, Phải, Sau, Trái). Khi bạn xoay 1 mặt bên để thả viên Trắng mới xuống, mặt bên đó quét qua <strong>1 chỗ đậu ngay dưới chân nó</strong>. Nếu chỗ đó đã có viên Trắng cũ → <strong>xoay Đáy né chỗ TRỐNG vào trước</strong>, hoặc <strong>tạm nhấc viên cũ lên rồi trả về ngay</strong>!
       </div>
 
-      <div class="rescue-tabs" id="rescue-tabs"></div>
+      <div class="rescue-split">
+        <div class="rescue-tabs" id="rescue-tabs"></div>
 
-      <div class="sim-box">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 id="rescue-title"></h3>
-          <span class="small-muted" id="rescue-cnt" style="font-weight:700;"></span>
-        </div>
-        <div class="sim-body">
-          <div class="sim-views">
-            <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="rescue-3d"></div></div>
-            <div class="sim-v"><span class="sim-cap">Nhìn xuyên mặt Đáy (4 chỗ đậu)</span><div id="rescue-bottom"></div></div>
+        <div class="sim-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 id="rescue-title"></h3>
+            <span class="small-muted" id="rescue-cnt" style="font-weight:700;"></span>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="now-action" id="rescue-now"></div>
-            <div class="move-strip" id="rescue-toks"></div>
-            <div class="btn-row">
-              <button class="btn sm" id="rescue-s">⏮ Về đầu</button>
-              <button class="btn sm" id="rescue-p">◀ Lùi</button>
-              <button class="btn sm primary" id="rescue-play">▶ Tự chạy chậm</button>
-              <button class="btn sm" id="rescue-n">Bước tiếp ▶</button>
-              <button class="btn sm" id="rescue-e">⏭ Xem kết quả</button>
+          <div class="sim-body">
+            <div class="sim-views">
+              <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="rescue-3d"></div></div>
+              <div class="sim-v"><span class="sim-cap">Nhìn xuyên mặt Đáy (4 chỗ đậu)</span><div id="rescue-bottom"></div></div>
             </div>
-            <div class="r-legend">
-              <span class="cpill cp-w" style="border:2px solid #16a34a;">Đã có viên Trắng</span>
-              <span class="cpill" style="background:#dcfce7;color:#15803d;border:1.5px dashed #16a34a;">Chỗ TRỐNG (thả viên mới vào!)</span>
-              <span class="cpill" style="background:#fef3c7;color:#b45309;border:1.5px solid #d97706;">Viên bị lật ngược</span>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="now-action" id="rescue-now"></div>
+              <div class="move-strip" id="rescue-toks"></div>
+              <div class="btn-row">
+                <button class="btn sm" id="rescue-s">⏮ Về đầu</button>
+                <button class="btn sm" id="rescue-p">◀ Lùi</button>
+                <button class="btn sm primary" id="rescue-play">▶ Tự chạy chậm</button>
+                <button class="btn sm" id="rescue-n">Bước tiếp ▶</button>
+                <button class="btn sm" id="rescue-e">⏭ Xem kết quả</button>
+              </div>
+              <div class="r-legend">
+                <span class="cpill cp-w" style="border:2px solid #16a34a;">Đã có viên Trắng</span>
+                <span class="cpill" style="background:#dcfce7;color:#15803d;border:1.5px dashed #16a34a;">Chỗ TRỐNG (thả viên mới vào!)</span>
+                <span class="cpill" style="background:#fef3c7;color:#b45309;border:1.5px solid #d97706;">Viên bị lật ngược</span>
+              </div>
             </div>
           </div>
         </div>
@@ -891,35 +1004,39 @@
         <strong style="color:var(--good-fg);">VIỆC 2 (Làm tiếp theo): Dừng gạt Đáy! Đếm xem khối bạn đang trùng mấy mặt rồi BẤM CHỌN đúng ô bên dưới:</strong>
       </div>
 
-      <div class="rescue-tabs" id="swap5-tabs"></div>
+      <div class="rescue-split">
+        <div class="rescue-tabs" id="swap5-tabs"></div>
 
-      <!-- Panel when Case A (4/4 matched) is selected -->
-      <div class="callout good" id="swap5-allgood" style="display:none;padding:16px;">
-        <strong class="c-head">🎉 Chúc mừng! Khối của bạn đã hoàn thành Bước 5 rồi!</strong>
-        Cả 4 mặt bên đều đã trùng màu với 4 ô giữa (<span class="cpill cp-r">Đỏ</span>, <span class="cpill cp-g">Xanh lá</span>, <span class="cpill cp-o">Cam</span>, <span class="cpill cp-b">Xanh dương</span>) và mặt đáy vẫn đủ dấu cộng Trắng. Bạn <strong>không cần xoay thêm bước nào nữa</strong> — bấm <strong>Xong &amp; Sang Bước 6 ▶</strong> ở dưới để ghép cặp 2 tầng dưới luôn!
-      </div>
-
-      <!-- Panel when Case B or C (2 matched, 2 swapped) is selected -->
-      <div class="sim-box" id="swap5-sim-box">
-        <div class="callout warn" id="swap5-hold" style="padding:10px 13px;font-size:13.6px;"></div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 id="swap5-title"></h3>
-          <span class="small-muted" id="swap5-cnt" style="font-weight:700;"></span>
-        </div>
-        <div class="sim-body">
-          <div class="sim-views">
-            <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="swap5-3d"></div></div>
-            <div class="sim-v"><span class="sim-cap">Nhìn xuyên mặt Đáy</span><div id="swap5-bottom"></div></div>
+        <div>
+          <!-- Panel when Case A (4/4 matched) is selected -->
+          <div class="callout good" id="swap5-allgood" style="display:none;padding:16px;">
+            <strong class="c-head">🎉 Chúc mừng! Khối của bạn đã hoàn thành Bước 5 rồi!</strong>
+            Cả 4 mặt bên đều đã trùng màu với 4 ô giữa (<span class="cpill cp-r">Đỏ</span>, <span class="cpill cp-g">Xanh lá</span>, <span class="cpill cp-o">Cam</span>, <span class="cpill cp-b">Xanh dương</span>) và mặt đáy vẫn đủ dấu cộng Trắng. Bạn <strong>không cần xoay thêm bước nào nữa</strong> — bấm <strong>Xong &amp; Sang Bước 6 ▶</strong> ở dưới để ghép cặp 2 tầng dưới luôn!
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="now-action" id="swap5-now"></div>
-            <div class="move-strip" id="swap5-toks"></div>
-            <div class="btn-row">
-              <button class="btn sm" id="swap5-s">⏮ Về đầu</button>
-              <button class="btn sm" id="swap5-p">◀ Lùi</button>
-              <button class="btn sm primary" id="swap5-play">▶ Tự chạy chậm</button>
-              <button class="btn sm" id="swap5-n">Bước tiếp ▶</button>
-              <button class="btn sm" id="swap5-e">⏭ Xem kết quả</button>
+
+          <!-- Panel when Case B or C (2 matched, 2 swapped) is selected -->
+          <div class="sim-box" id="swap5-sim-box">
+            <div class="callout warn" id="swap5-hold" style="padding:10px 13px;font-size:13.6px;"></div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <h3 id="swap5-title"></h3>
+              <span class="small-muted" id="swap5-cnt" style="font-weight:700;"></span>
+            </div>
+            <div class="sim-body">
+              <div class="sim-views">
+                <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="swap5-3d"></div></div>
+                <div class="sim-v"><span class="sim-cap">Nhìn xuyên mặt Đáy</span><div id="swap5-bottom"></div></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div class="now-action" id="swap5-now"></div>
+                <div class="move-strip" id="swap5-toks"></div>
+                <div class="btn-row">
+                  <button class="btn sm" id="swap5-s">⏮ Về đầu</button>
+                  <button class="btn sm" id="swap5-p">◀ Lùi</button>
+                  <button class="btn sm primary" id="swap5-play">▶ Tự chạy chậm</button>
+                  <button class="btn sm" id="swap5-n">Bước tiếp ▶</button>
+                  <button class="btn sm" id="swap5-e">⏭ Xem kết quả</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1141,32 +1258,35 @@
         Ở bước này <strong>chỉ nhìn 4 viên cạnh ở mặt Trên, mặc kệ hoàn toàn 4 viên góc</strong> (trên hình 4 góc đã được làm mờ sẵn). Bạn chỉ cần thuộc 1 nhịp: <span class="act">Trước ↻</span> + <strong>Nhịp cơ bản</strong> + <span class="act">Trước ↺</span> — đổi sang xoay 2 lớp trước là xong hình chữ L, ghép 2 cái lại là xong hình Dấu chấm!
       </div>
 
-      <div class="sim-box" id="oll1-sim-box">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 id="oll1-title">Hình 1: Thanh ngang</h3>
-          <span class="tag info">Bấm ▶ Xem mũi tên trên 1 trong 3 thẻ bên dưới</span>
-        </div>
-        <div class="sim-body">
-          <div class="sim-views">
-            <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="oll1-3d"></div></div>
-            <div class="sim-v"><span class="sim-cap">Nhìn từ trên xuống</span><div id="oll1-top"></div></div>
+      <div class="studio-split">
+        <div class="sim-box studio-stage" id="oll1-sim-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 id="oll1-title">Hình 1: Thanh ngang</h3>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="now-action" id="oll1-now"></div>
-            <div class="move-strip" id="oll1-toks"></div>
-            <div class="btn-row">
-              <button class="btn sm" id="oll1-s">⏮ Về đầu</button>
-              <button class="btn sm" id="oll1-p">◀ Lùi</button>
-              <button class="btn sm primary" id="oll1-play">▶ Tự chạy</button>
-              <button class="btn sm" id="oll1-n">Bước tiếp ▶</button>
-              <button class="btn sm" id="oll1-e">⏭ Cuối</button>
-              <span class="small-muted" id="oll1-cnt"></span>
+          <div class="sim-body">
+            <div class="sim-views">
+              <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="oll1-3d"></div></div>
+              <div class="sim-v"><span class="sim-cap">Nhìn từ trên xuống</span><div id="oll1-top"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="now-action" id="oll1-now"></div>
+              <div class="move-strip" id="oll1-toks"></div>
+              <div class="btn-row">
+                <button class="btn sm" id="oll1-s">⏮ Về đầu</button>
+                <button class="btn sm" id="oll1-p">◀ Lùi</button>
+                <button class="btn sm primary" id="oll1-play">▶ Tự chạy</button>
+                <button class="btn sm" id="oll1-n">Bước tiếp ▶</button>
+                <button class="btn sm" id="oll1-e">⏭ Cuối</button>
+                <span class="small-muted" id="oll1-cnt"></span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="alg-grid cols-3" id="oll-cross-grid"></div>
+        <div class="studio-catalog">
+          <div class="alg-grid" id="oll-cross-grid"></div>
+        </div>
+      </div>
 
       <div class="step-gate" data-gate="10"></div>
     </article>
@@ -1187,39 +1307,43 @@
         Nhìn mặt Trên xem đang có <strong>mấy góc màu Vàng</strong> (1 góc, 0 góc, hay 2 góc). Các <strong>vạch màu Vàng nhỏ nhô ra ngoài viền</strong> trên hình chính là miếng Vàng ở mặt bên — hãy xoay tầng Trên cho giống hệt hình rồi bấm xoay theo mũi tên!
       </div>
 
-      <div class="sim-box" id="oll2-sim-box">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 id="oll2-title">Con cá trái (Sune)</h3>
-          <div class="btn-row" id="oll2-var"></div>
-        </div>
-        <div class="sim-body">
-          <div class="sim-views">
-            <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="oll2-3d"></div></div>
-            <div class="sim-v"><span class="sim-cap">Nhìn từ trên xuống</span><div id="oll2-top"></div></div>
+      <div class="studio-split">
+        <div class="sim-box studio-stage" id="oll2-sim-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 id="oll2-title">Con cá trái (Sune)</h3>
+            <div class="btn-row" id="oll2-var"></div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="now-action" id="oll2-now"></div>
-            <div class="move-strip" id="oll2-toks"></div>
-            <div class="btn-row">
-              <button class="btn sm" id="oll2-s">⏮ Về đầu</button>
-              <button class="btn sm" id="oll2-p">◀ Lùi</button>
-              <button class="btn sm primary" id="oll2-play">▶ Tự chạy</button>
-              <button class="btn sm" id="oll2-n">Bước tiếp ▶</button>
-              <button class="btn sm" id="oll2-e">⏭ Cuối</button>
-              <span class="small-muted" id="oll2-cnt"></span>
+          <div class="sim-body">
+            <div class="sim-views">
+              <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="oll2-3d"></div></div>
+              <div class="sim-v"><span class="sim-cap">Nhìn từ trên xuống</span><div id="oll2-top"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="now-action" id="oll2-now"></div>
+              <div class="move-strip" id="oll2-toks"></div>
+              <div class="btn-row">
+                <button class="btn sm" id="oll2-s">⏮ Về đầu</button>
+                <button class="btn sm" id="oll2-p">◀ Lùi</button>
+                <button class="btn sm primary" id="oll2-play">▶ Tự chạy</button>
+                <button class="btn sm" id="oll2-n">Bước tiếp ▶</button>
+                <button class="btn sm" id="oll2-e">⏭ Cuối</button>
+                <span class="small-muted" id="oll2-cnt"></span>
+              </div>
             </div>
           </div>
         </div>
+
+        <div class="studio-catalog">
+          <div class="sub-bar"><strong>Nhóm 1: Có đúng 1 góc Vàng — Hình Con cá (Học trước!)</strong></div>
+          <div class="alg-grid cols-2" id="ocll-g1"></div>
+
+          <div class="sub-bar"><strong>Nhóm 2: Chưa có góc Vàng nào (0 góc — Nhìn đèn xe)</strong></div>
+          <div class="alg-grid cols-2" id="ocll-g0"></div>
+
+          <div class="sub-bar"><strong>Nhóm 3: Đã có 2 góc Vàng (3 hình — Tắc kè &amp; Nơ bướm gần giống nhau!)</strong></div>
+          <div class="alg-grid cols-2" id="ocll-g2"></div>
+        </div>
       </div>
-
-      <div class="sub-bar"><strong>Nhóm 1: Có đúng 1 góc Vàng — Hình Con cá (Học trước, dễ nhất!)</strong></div>
-      <div class="alg-grid cols-2" id="ocll-g1"></div>
-
-      <div class="sub-bar"><strong>Nhóm 2: Chưa có góc Vàng nào (0 góc — Nhìn cặp đèn xe bên hông)</strong></div>
-      <div class="alg-grid cols-2" id="ocll-g0"></div>
-
-      <div class="sub-bar"><strong>Nhóm 3: Đã có 2 góc Vàng (3 hình — Tắc kè và Nơ bướm gần giống hệt nhau!)</strong></div>
-      <div class="alg-grid cols-3" id="ocll-g2"></div>
 
       <div class="step-gate" data-gate="11"></div>
     </article>
@@ -1243,32 +1367,35 @@
         <br>• <strong>Cả 4 mặt đều đã có 2 góc cùng màu</strong> → bỏ qua Bước 12, nhảy thẳng sang Bước 13!
       </div>
 
-      <div class="sim-box" id="pll1-sim-box">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 id="pll1-title">Mẫu 1: Có 1 cặp góc cùng màu bên Trái</h3>
-          <span class="tag purp">Chia sẵn thành từng nhịp ngắn cho dễ bấm</span>
-        </div>
-        <div class="sim-body">
-          <div class="sim-views">
-            <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="pll1-3d"></div></div>
-            <div class="sim-v"><span class="sim-cap">Nhìn từ trên &amp; 4 viền bên</span><div id="pll1-top"></div></div>
+      <div class="studio-split">
+        <div class="sim-box studio-stage" id="pll1-sim-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 id="pll1-title">Mẫu 1: Có 1 cặp góc cùng màu bên Trái</h3>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="now-action" id="pll1-now"></div>
-            <div class="move-strip" id="pll1-toks"></div>
-            <div class="btn-row">
-              <button class="btn sm" id="pll1-s">⏮ Về đầu</button>
-              <button class="btn sm" id="pll1-p">◀ Lùi</button>
-              <button class="btn sm primary" id="pll1-play">▶ Tự chạy</button>
-              <button class="btn sm" id="pll1-n">Bước tiếp ▶</button>
-              <button class="btn sm" id="pll1-e">⏭ Cuối</button>
-              <span class="small-muted" id="pll1-cnt"></span>
+          <div class="sim-body">
+            <div class="sim-views">
+              <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="pll1-3d"></div></div>
+              <div class="sim-v"><span class="sim-cap">Nhìn từ trên &amp; 4 viền bên</span><div id="pll1-top"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="now-action" id="pll1-now"></div>
+              <div class="move-strip" id="pll1-toks"></div>
+              <div class="btn-row">
+                <button class="btn sm" id="pll1-s">⏮ Về đầu</button>
+                <button class="btn sm" id="pll1-p">◀ Lùi</button>
+                <button class="btn sm primary" id="pll1-play">▶ Tự chạy</button>
+                <button class="btn sm" id="pll1-n">Bước tiếp ▶</button>
+                <button class="btn sm" id="pll1-e">⏭ Cuối</button>
+                <span class="small-muted" id="pll1-cnt"></span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="alg-grid cols-2" id="pll-corner-grid"></div>
+        <div class="studio-catalog">
+          <div class="alg-grid" id="pll-corner-grid"></div>
+        </div>
+      </div>
 
       <div class="step-gate" data-gate="12"></div>
     </article>
@@ -1289,32 +1416,36 @@
         Cả 4 góc đã đúng chỗ! Chỉ còn đổi vị trí các viên cạnh ở giữa theo <strong>1 trong 4 hình mũi tên</strong> dưới đây. (Với 2 mẫu đổi 3 cạnh, nhớ quay <strong>mặt đã hoàn chỉnh đủ 3 ô cùng màu ra phía SAU</strong>). Xong bước này chỉ cần xoay nhẹ tầng Trên khớp màu với 2 tầng dưới là hoàn thành 100%!
       </div>
 
-      <div class="sim-box" id="pll2-sim-box">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
-          <h3 id="pll2-title">Mẫu 1: Đổi 3 cạnh ngược chiều đồng hồ</h3>
-          <div class="btn-row" id="pll2-var"></div>
-        </div>
-        <div class="sim-body">
-          <div class="sim-views">
-            <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="pll2-3d"></div></div>
-            <div class="sim-v"><span class="sim-cap">Nhìn từ trên &amp; mũi tên đổi cạnh</span><div id="pll2-top"></div></div>
+      <div class="studio-split">
+        <div class="sim-box studio-stage" id="pll2-sim-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 id="pll2-title">Mẫu 1: Đổi 3 cạnh ngược chiều đồng hồ</h3>
+            <div class="btn-row" id="pll2-var"></div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="now-action" id="pll2-now"></div>
-            <div class="move-strip" id="pll2-toks"></div>
-            <div class="btn-row">
-              <button class="btn sm" id="pll2-s">⏮ Về đầu</button>
-              <button class="btn sm" id="pll2-p">◀ Lùi</button>
-              <button class="btn sm primary" id="pll2-play">▶ Tự chạy</button>
-              <button class="btn sm" id="pll2-n">Bước tiếp ▶</button>
-              <button class="btn sm" id="pll2-e">⏭ Cuối</button>
-              <span class="small-muted" id="pll2-cnt"></span>
+          <div class="sim-body">
+            <div class="sim-views">
+              <div class="sim-v"><span class="sim-cap">Khối 3D + Mũi tên xoay</span><div id="pll2-3d"></div></div>
+              <div class="sim-v"><span class="sim-cap">Nhìn từ trên &amp; mũi tên đổi cạnh</span><div id="pll2-top"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="now-action" id="pll2-now"></div>
+              <div class="move-strip" id="pll2-toks"></div>
+              <div class="btn-row">
+                <button class="btn sm" id="pll2-s">⏮ Về đầu</button>
+                <button class="btn sm" id="pll2-p">◀ Lùi</button>
+                <button class="btn sm primary" id="pll2-play">▶ Tự chạy</button>
+                <button class="btn sm" id="pll2-n">Bước tiếp ▶</button>
+                <button class="btn sm" id="pll2-e">⏭ Cuối</button>
+                <span class="small-muted" id="pll2-cnt"></span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="alg-grid cols-2" id="pll-edge-grid"></div>
+        <div class="studio-catalog">
+          <div class="alg-grid cols-2" id="pll-edge-grid"></div>
+        </div>
+      </div>
 
       <div class="callout good">
         <strong class="c-head">🏆 Bước chốt hạ: Xoay nhẹ tầng Trên cho khớp màu!</strong>
@@ -1324,7 +1455,8 @@
       <div class="step-gate" data-gate="13"></div>
     </article>
 
-  </main>
+    </main>
+  </div>
 </div>
 
 <script>
@@ -3148,8 +3280,10 @@ function buildPatternGrid(list, containerId, kind, onPick, scrollToId) {
     `;
     card.querySelector('.sim-btn').onclick = () => {
       onPick(item);
-      const t = document.getElementById(scrollToId);
-      if (t && typeof t.scrollIntoView === 'function') t.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      if (typeof window !== 'undefined' && window.innerWidth < 1240) {
+        const t = document.getElementById(scrollToId);
+        if (t && typeof t.scrollIntoView === 'function') t.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      }
     };
     const chk = card.querySelector('input[type="checkbox"]');
     chk.onchange = () => { learnedAlgs[item.id] = chk.checked; card.classList.toggle('learned', chk.checked); saveProgress(); };
