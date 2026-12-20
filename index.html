@@ -866,7 +866,42 @@
         Bạn <strong>không cần thuộc bảng chữ cái xoay Rubik</strong> ngay lúc này! Cứ nhìn mũi tên xanh trên khối 3D và tập cho quen tay <strong>3 nhịp 4 bước ngắn</strong> dưới đây — chúng sẽ xuất hiện lặp đi lặp lại ở các bước sau.
       </div>
 
+      <div class="sub-bar"><strong>3A · Tập dẻo ngón tay với 3 nhịp ngắn (Bấm xoay thử từng nhịp)</strong><span class="small-muted">Mỗi nhịp chỉ gồm 4 động tác</span></div>
       <div class="grid-3" id="triggers-grid"></div>
+
+      <div class="sub-bar" style="background:var(--info-bg);border-color:var(--info-bd);">
+        <strong style="color:var(--info-fg);">3B · Ví dụ thực tế 3D: 3 nhịp này dùng để làm gì trong ván giải thật?</strong>
+        <span class="tag info">Chọn từng ví dụ để xem tận mắt khối biến đổi!</span>
+      </div>
+
+      <div class="rescue-split">
+        <div class="rescue-tabs" id="trigex-tabs"></div>
+
+        <div class="sim-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 id="trigex-title"></h3>
+            <span class="small-muted" id="trigex-cnt" style="font-weight:700;"></span>
+          </div>
+          <div class="callout info" id="trigex-why" style="padding:10px 13px;font-size:13.3px;"></div>
+          <div class="sim-body">
+            <div class="sim-views">
+              <div class="sim-v"><span class="sim-cap">Khối 3D (xoay 60fps)</span><div id="trigex-3d"></div></div>
+              <div class="sim-v"><span class="sim-cap">Nhìn từ trên xuống</span><div id="trigex-top"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="now-action" id="trigex-now"></div>
+              <div class="move-strip" id="trigex-toks"></div>
+              <div class="btn-row">
+                <button class="btn sm" id="trigex-s">⏮ Về đầu</button>
+                <button class="btn sm" id="trigex-p">◀ Lùi</button>
+                <button class="btn sm primary" id="trigex-play">▶ Tự chạy chậm</button>
+                <button class="btn sm" id="trigex-n">Bước tiếp ▶</button>
+                <button class="btn sm" id="trigex-e">⏭ Xem kết quả</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="callout good">
         <strong class="c-head">Mẹo tập tay 1 phút cực vui</strong>
@@ -2311,11 +2346,32 @@ function renderQuiz() {
 document.getElementById('quiz-next').onclick = () => { quizIdx = (quizIdx+1)%QUIZZES.length; renderQuiz(); };
 renderQuiz();
 
-// Step 3: 3 Triggers with live 3D directional arrows
+// Step 3A: 3 Triggers with live 3D directional arrows & clear real uses
 const TRIGGERS = [
-  { id:'sexy', name:'1. Nhịp cơ bản (hay dùng nhất)', alg:"R U R' U'", desc:'Lên – Trái – Xuống – Phải. Xuất hiện ở hầu hết các bước tầng trên!' },
-  { id:'inv-sexy', name:'2. Nhịp ngược', alg:"U R U' R'", desc:'Trái – Lên – Phải – Xuống. Dùng cực nhiều lúc ghép cặp 2 tầng dưới.' },
-  { id:'sledge', name:'3. Nhịp đập búa', alg:"R' F R F'", desc:'Xuống – Xoay phải – Lên – Xoay trái. Rất mượt cho tay phải!' }
+  {
+    id:'sexy', name:'1. Nhịp cơ bản (hay dùng nhất)', alg:"R U R' U'",
+    uses:[
+      '<strong>Tạo Dấu cộng Vàng (Bước 10):</strong> kẹp giữa Trước ↻ và Trước ↺.',
+      '<strong>Lôi viên kẹt dưới khe lên tầng Trên (Bước 6).</strong>',
+      '<strong>Mở đầu mẫu T-Perm &amp; lặp 2 lần trong Y-Perm (Bước 12).</strong>'
+    ]
+  },
+  {
+    id:'inv-sexy', name:'2. Nhịp ngược', alg:"U R U' R'",
+    uses:[
+      '<strong>Nhét cặp 2 viên dính liền vào khe Trước–Phải (Bước 8, 9)</strong> siêu mượt tay phải.',
+      '<strong>Giữ nguyên màu Vàng ở mặt Trên</strong> khi chèn cặp (không làm lật cạnh đỉnh).',
+      '<strong>Đảo ngược lại</strong> tác dụng của Nhịp cơ bản khi tách/ghép cặp.'
+    ]
+  },
+  {
+    id:'sledge', name:'3. Nhịp đập búa (Sledgehammer)', alg:"R' F R F'",
+    uses:[
+      '<strong>Chèn cặp 2 tầng dưới + Lật ngửa 2 cạnh Vàng mặt Trên cùng lúc!</strong> (Giúp né hình Dấu chấm xấu xí ở Bước 10).',
+      '<strong>Nhét cặp từ mặt Trước không cần xoay cả khối Rubik.</strong>',
+      '<strong>Nửa sau của mẫu Tắc kè (Bước 11)</strong> &amp; <strong>4 nhịp chốt của Y-Perm (Bước 12)</strong>.'
+    ]
+  }
 ];
 (function initTriggers(){
   const wrap = document.getElementById('triggers-grid');
@@ -2334,7 +2390,10 @@ const TRIGGERS = [
         <button class="btn sm primary" id="trig-step-${tr.id}">Xoay nhịp tiếp ▶</button>
         <button class="btn sm" id="trig-rst-${tr.id}">Làm lại</button>
       </div>
-      <div class="small-muted">${tr.desc}</div>
+      <div style="border-top:1px solid var(--border,#e2e8f0);padding-top:8px;">
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--muted-foreground,#64748b);margin-bottom:4px;">Công dụng chính:</div>
+        <ul class="clean" style="font-size:12.6px;margin:0;gap:3px;">${tr.uses.map(u=>`<li>${u}</li>`).join('')}</ul>
+      </div>
     `;
     wrap.appendChild(card);
     function draw() {
@@ -2355,7 +2414,7 @@ const TRIGGERS = [
         for (let i=0;i<step;i++) applyMove(sBefore, toks[i]);
         const mv = toks[step];
         step++;
-        animateIsoMove(document.getElementById(`trig-svg-${tr.id}`), sBefore, mv, { size:136 }, draw);
+        animateIsoMove(document.getElementById(`trig-svg-${tr.id}`), sBefore, mv, { size:152 }, draw);
       } else {
         step = 0; draw();
       }
@@ -2363,6 +2422,182 @@ const TRIGGERS = [
     document.getElementById(`trig-rst-${tr.id}`).onclick = () => { cancelIsoAnim(document.getElementById(`trig-svg-${tr.id}`)); step = 0; draw(); };
     draw();
   });
+})();
+
+// Step 3B: Concrete 3D Use-Case Examples for all 3 Triggers
+(function initTriggerExamples(){
+  const EXAMPLES = [
+    {
+      num:'Ví dụ 1 · Nhịp cơ bản',
+      tabTitle:'Biến Thanh ngang thành Dấu cộng Vàng',
+      tabSub:'Kẹp Nhịp cơ bản vào giữa Trước ↻ và Trước ↺ (dùng ở Bước 10)',
+      title:'Ví dụ Nhịp cơ bản: Tạo Dấu cộng Vàng từ Thanh ngang',
+      why:'<strong>Tình huống:</strong> Bạn đã xếp xong 2 tầng dưới, nhìn lên mặt Trên thấy <strong>3 ô Vàng xếp thành thanh ngang</strong>. Chỉ cần mở mặt Trước (<span class="act">Trước ↻</span>), bấm đúng <strong>1 Nhịp cơ bản</strong> rồi đóng mặt Trước (<span class="act">Trước ↺</span>) → 2 cạnh Vàng còn lại tự lật ngửa lên thành Dấu cộng Vàng mà 2 tầng dưới vẫn nguyên vẹn!',
+      alg:"F R U R' U' F'",
+      chunks:[1,4,1],
+      topMode:'oll-cross',
+      makeStart() { return stateBeforeAlg("F R U R' U' F'", ollMaskedSolved(true)); },
+      explain: [
+        'Mở mặt Trước sang Phải để chuẩn bị đưa 2 cạnh chưa Vàng vào vùng xoay.',
+        'Bắt đầu <strong>Nhịp cơ bản (1/4)</strong>: đẩy mặt Phải lên.',
+        '<strong>Nhịp cơ bản (2/4)</strong>: gạt tầng Trên sang Trái.',
+        '<strong>Nhịp cơ bản (3/4)</strong>: kéo mặt Phải xuống.',
+        '<strong>Nhịp cơ bản (4/4)</strong>: gạt tầng Trên trả về Phải.',
+        'Đóng mặt Trước lại → nhìn lên đỉnh kìa!',
+        '✓ Thanh ngang đã biến thành Dấu cộng Vàng hoàn chỉnh, 2 tầng dưới không hỏng 1 ô nào!'
+      ]
+    },
+    {
+      num:'Ví dụ 2 · Nhịp ngược',
+      tabTitle:'Nhét cặp 2 viên dính liền vào khe',
+      tabSub:'Đưa cặp Trắng–Đỏ–Xanh lá chui gọn vào khe Trước–Phải (Bước 8, 9)',
+      title:'Ví dụ Nhịp ngược: Nhét cặp 2 viên vào khe Trước–Phải siêu mượt',
+      why:'<strong>Tình huống:</strong> Bạn đã ghép dính được <strong>thanh 2 viên Trắng–Đỏ–Xanh lá</strong> nằm sẵn ở tầng Trên (mặt Trắng quay về bạn). Bấm đúng <strong>1 Nhịp ngược</strong> (<span class="act">Trên ←</span> <span class="act">Phải ↑</span> <span class="act">Trên →</span> <span class="act">Phải ↓</span>) là cả thanh tự trượt gọn xuống khe Trước–Phải!',
+      alg:"U R U' R'",
+      chunks:[4],
+      topMode:'full',
+      makeStart() { return stateBeforeAlg("U R U' R'", f2lMaskedSolved()); },
+      explain: [
+        '<strong>Nhịp ngược (1/4)</strong>: gạt thanh 2 viên sang Trái để né đường mở khe.',
+        '<strong>Nhịp ngược (2/4)</strong>: đẩy mặt Phải lên để mở miệng khe Trước–Phải.',
+        '<strong>Nhịp ngược (3/4)</strong>: kéo cả thanh 2 viên khớp thẳng vào miệng khe đang mở!',
+        '<strong>Nhịp ngược (4/4)</strong>: kéo mặt Phải xuống đóng khe lại!',
+        '✓ Cả thanh 2 viên đã chui tọt vào khe Trước–Phải, giữ nguyên toàn bộ 3 khe còn lại!'
+      ]
+    },
+    {
+      num:'Ví dụ 3 · Nhịp đập búa (2-trong-1!)',
+      tabTitle:'Vừa nhét cặp, VỪA lật 2 cạnh Vàng trên đỉnh!',
+      tabSub:'So sánh với Ví dụ 2: cùng 1 cặp đó nhưng Nhịp đập búa cho thêm Dấu cộng Vàng!',
+      title:'Ví dụ Nhịp đập búa: Chèn cặp 2 tầng dưới + Lật Dấu cộng Vàng cùng lúc!',
+      why:'<strong>Siêu năng lực của Nhịp đập búa:</strong> Nhìn <strong>cặp 2 viên Trắng–Đỏ–Xanh lá</strong> đang đứng y hệt Ví dụ 2, NHƯNG nhìn lên đỉnh thấy mới có <strong>2 ô cạnh Vàng</strong> (chưa đủ Dấu cộng). Nếu dùng Nhịp ngược ở Ví dụ 2 thì mặt Trên vẫn thiếu 2 cạnh Vàng; còn nếu dùng <strong>1 Nhịp đập búa</strong> → cặp VẪN chui vào khe <strong>ĐỒNG THỜI lật ngửa luôn 2 cạnh Vàng thành Dấu cộng Vàng</strong> (bỏ qua luôn Bước 10)!',
+      alg:"R' F R F'",
+      chunks:[4],
+      topMode:'full',
+      makeStart() {
+        const base = solvedCube();
+        // Mask only U corners so learner clearly sees BOTH the FR pair AND all 4 Yellow top edges!
+        for (const idx of [U+0,U+2,U+6,U+8, F+0,F+2, R+0,R+2, B+0,B+2, L+0,L+2]) base[idx] = 'X';
+        return stateBeforeAlg("R' F R F'", base);
+      },
+      explain: [
+        '<strong>Nhịp đập búa (1/4)</strong>: kéo mặt Phải xuống — nhìn thanh 2 viên bắt đầu xoay xuống phía mặt Trước!',
+        '<strong>Nhịp đập búa (2/4)</strong>: xoay mặt Trước sang Phải — thanh 2 viên trượt thẳng vào khe Trước–Phải, đồng thời xoay lật cạnh mặt Trên!',
+        '<strong>Nhịp đập búa (3/4)</strong>: đẩy mặt Phải lên trả lại phần bên phải — mặt Trên xuất hiện đủ 4 cạnh Vàng!',
+        '<strong>Nhịp đập búa (4/4)</strong>: đóng mặt Trước sang Trái để khóa chặt cặp vào khe!',
+        '✓ 1 mũi tên trúng 2 đích: Cặp Trắng–Đỏ–Xanh lá đã vào khe Trước–Phải VÀ mặt Trên đã có sẵn Dấu cộng Vàng hoàn chỉnh!'
+      ]
+    }
+  ];
+
+  let eIdx = 2, eStep = 0, ePlaying = false, eTimer = null; // Default highlight Sledgehammer (Ví dụ 3)!
+  const e3d = document.getElementById('trigex-3d');
+  const bPlay = document.getElementById('trigex-play');
+
+  function stopE() {
+    ePlaying = false;
+    if (eTimer) { clearTimeout(eTimer); eTimer = null; }
+    cancelIsoAnim(e3d);
+    bPlay.textContent = '▶ Tự chạy chậm';
+  }
+  function stateAtE(n) {
+    const ex = EXAMPLES[eIdx];
+    const s = ex.makeStart();
+    const toks = parseAlg(ex.alg);
+    for (let i=0;i<n;i++) applyMove(s, toks[i]);
+    return s;
+  }
+  function animEStep(dir, onAfter) {
+    const toks = parseAlg(EXAMPLES[eIdx].alg);
+    if (dir > 0 && eStep < toks.length) {
+      const sBefore = stateAtE(eStep), mv = toks[eStep];
+      eStep++;
+      animateIsoMove(e3d, sBefore, mv, { size:170 }, () => { renderESim(); if (onAfter) onAfter(); });
+    } else if (dir < 0 && eStep > 0) {
+      const sBefore = stateAtE(eStep), mv = invertMoveTok(toks[eStep-1]);
+      eStep--;
+      animateIsoMove(e3d, sBefore, mv, { size:170 }, () => { renderESim(); if (onAfter) onAfter(); });
+    }
+  }
+  function runEAuto() {
+    if (!ePlaying) return;
+    const toks = parseAlg(EXAMPLES[eIdx].alg);
+    if (eStep < toks.length) {
+      animEStep(1, () => {
+        if (!ePlaying) return;
+        if (eStep < toks.length) eTimer = setTimeout(runEAuto, 420);
+        else stopE();
+      });
+    } else stopE();
+  }
+
+  function renderETabs() {
+    const wrap = document.getElementById('trigex-tabs');
+    wrap.innerHTML = EXAMPLES.map((ex, i) => `
+      <button class="rtab-card ${i===eIdx?'active':''}" data-ei="${i}">
+        <span class="rtab-num">${ex.num}</span>
+        <span class="rtab-title">${ex.tabTitle}</span>
+        <span class="rtab-sub">${ex.tabSub}</span>
+      </button>
+    `).join('');
+    wrap.querySelectorAll('.rtab-card').forEach(b => {
+      b.onclick = () => { stopE(); eIdx = Number(b.dataset.ei); eStep = 0; renderETabs(); renderESim(); };
+    });
+  }
+
+  function renderESim() {
+    const ex = EXAMPLES[eIdx];
+    const toks = parseAlg(ex.alg);
+    const s = stateAtE(eStep);
+    const nextTok = eStep < toks.length ? toks[eStep] : null;
+
+    document.getElementById('trigex-title').textContent = ex.title;
+    document.getElementById('trigex-why').innerHTML = ex.why;
+    document.getElementById('trigex-cnt').textContent = `Nhịp ${eStep} / ${toks.length}`;
+    mountCube3D(e3d, s, { size:170, nextMove:nextTok });
+    document.getElementById('trigex-top').innerHTML = renderTopSVG(s, { size:116, mode:ex.topMode });
+
+    const now = document.getElementById('trigex-now');
+    if (!nextTok) {
+      now.className = 'now-action finished';
+      now.innerHTML = `<span class="now-badge">XONG ✓</span><strong>Xem kết quả kìa!</strong><div style="width:100%;font-size:13px;margin-top:2px;">${ex.explain[toks.length]}</div>`;
+    } else {
+      now.className = 'now-action';
+      now.innerHTML = `<span class="now-badge">Nhịp ${eStep+1}/${toks.length}</span><strong>${MOVE_VI[nextTok].full}</strong><div style="width:100%;font-size:13px;opacity:0.92;margin-top:2px;">${ex.explain[eStep]}</div>`;
+    }
+
+    const toksEl = document.getElementById('trigex-toks');
+    toksEl.innerHTML = renderMoveStripHTML(toks, eStep, ex.chunks);
+    toksEl.querySelectorAll('.m-pill').forEach(el => {
+      el.onclick = () => {
+        stopE();
+        const target = Number(el.dataset.i)+1;
+        if (target === eStep + 1) animEStep(1);
+        else { eStep = target; renderESim(); }
+      };
+    });
+
+    document.getElementById('trigex-s').disabled = eStep === 0;
+    document.getElementById('trigex-p').disabled = eStep === 0;
+    document.getElementById('trigex-n').disabled = eStep === toks.length;
+    document.getElementById('trigex-e').disabled = eStep === toks.length;
+  }
+
+  document.getElementById('trigex-s').onclick = () => { stopE(); eStep = 0; renderESim(); };
+  document.getElementById('trigex-p').onclick = () => { stopE(); animEStep(-1); };
+  document.getElementById('trigex-n').onclick = () => { stopE(); animEStep(1); };
+  document.getElementById('trigex-e').onclick = () => { stopE(); eStep = parseAlg(EXAMPLES[eIdx].alg).length; renderESim(); };
+  bPlay.onclick = () => {
+    if (ePlaying) { stopE(); return; }
+    const toks = parseAlg(EXAMPLES[eIdx].alg);
+    if (eStep >= toks.length) { eStep = 0; renderESim(); }
+    ePlaying = true;
+    bPlay.textContent = '⏸ Dừng';
+    runEAuto();
+  };
+
+  renderETabs();
+  renderESim();
 })();
 
 // Step 4: 3 Interactive Cross Cases with 3D directional arrows
