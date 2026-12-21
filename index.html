@@ -393,6 +393,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
+  .stuck-goal-strip.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .sg-card {
     background: var(--background, #ffffff);
     border: 1px solid var(--border, #cbd5e1);
@@ -428,7 +431,7 @@
   }
   .sg-cap strong { color: var(--foreground, #171717); }
   @media (max-width: 820px) {
-    .stuck-goal-strip { grid-template-columns: 1fr; }
+    .stuck-goal-strip, .stuck-goal-strip.cols-2 { grid-template-columns: 1fr; }
   }
 
   .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
@@ -1231,6 +1234,7 @@
       <div class="callout info">
         <strong class="c-head">Quy tắc "Bãi đỗ xe 4 chỗ" (Hiểu 1 lần là hết kẹt!)</strong>
         Hãy tưởng tượng mặt Đáy là <strong>bãi đỗ xe xoay tròn có 4 chỗ đậu</strong> (Trước, Phải, Sau, Trái). Khi bạn xoay 1 mặt bên để thả viên Trắng mới xuống, mặt bên đó quét qua <strong>1 chỗ đậu ngay dưới chân nó</strong>. Nếu chỗ đó đã có viên Trắng cũ → <strong>xoay Đáy né chỗ TRỐNG vào trước</strong>, hoặc <strong>tạm nhấc viên cũ lên rồi trả về ngay</strong>!
+        <div class="stuck-goal-strip cols-2" id="b4-parking-visuals"></div>
       </div>
 
       <div class="rescue-split">
@@ -1392,6 +1396,7 @@
           <li><strong>Cạnh ở đâu?</strong><span>Cạnh chỉ có 2 màu của hai tâm, ở đây là Đỏ–Xanh lá. Không có Trắng, không có Vàng.</span></li>
           <li><strong>Cả 2 đã lên tầng Trên &amp; tách rời chưa?</strong><span>Nếu đã tách, <button class="line-link" data-jump="7" data-target="pair-choice">chọn Bước 7, 8 hay 9</button>. Nếu chưa, xem Việc 1.</span></li>
         </ol>
+        <div class="stuck-goal-strip cols-2" id="step6-find-visuals"></div>
       </div>
       <div class="callout good">
         <strong>Khe đã đúng cả 2 viên?</strong> Bỏ qua và chuyển sang khe tiếp theo.
@@ -1407,6 +1412,7 @@
       <div class="callout warn">
         <strong>Giữ an toàn cho viên còn lại.</strong> Trước khi nhấc, gạt tầng Trên để viên kia tránh đường. Ví dụ, nếu Góc ở Trên–Trước–Phải, làm ngay <strong>Phải ↑ · Trên ← · Phải ↓</strong> sẽ kéo nó xuống khe. Hãy gạt <strong>Trên →</strong> đưa Góc ra Sau–Phải trước.
         <br>Chọn khe bên dưới để biết chỗ đỗ cho từng viên. <strong>Sau mỗi lần nhấc 3 động tác, tìm lại cả Góc và Cạnh.</strong> Nếu một viên vẫn kẹt, nhấc tiếp. Nếu dính sai, gạt tầng Trên đưa Góc về Sau–Phải rồi chọn hướng tiếp xúc.
+        <div class="stuck-goal-strip" id="stuck6-park-visuals"></div>
       </div>
       <div class="rescue-split">
         <div class="rescue-tabs" id="stuck6-tabs"></div>
@@ -1725,6 +1731,7 @@
         Mặt Trên đã vàng kín! Giờ nhìn <strong>hàng màu trên cùng của 4 mặt bên</strong> xem có mặt nào có <strong>2 ô góc cùng màu ("cặp mắt")</strong> không (mặc kệ ô ở giữa):
         <br>• <strong>Có 1 cặp mắt cùng màu</strong> → xoay tầng Trên đưa cặp đó sang <strong>bên TRÁI</strong>, rồi xoay mẫu 1.
         <br>• <strong>Không có mặt nào có 2 góc cùng màu</strong> → cầm hướng nào cũng được, xoay mẫu 2.
+        <div class="stuck-goal-strip cols-2" id="b12-eyes-visuals"></div>
       </div>
       <div class="skip"><strong>Cả 4 mặt bên đều có cặp góc cùng màu?</strong><button class="line-link" data-jump="13">Bỏ qua và sang Bước 13 →</button></div>
 
@@ -1788,6 +1795,7 @@
         <h3>0 mặt liền · So màu Cạnh Trước với tâm các mặt bên</h3>
         <div><strong>Trùng tâm đối diện</strong> (ở Sau) → đổi hai cặp đối diện, dùng <button class="line-link" data-pattern="pll-h">mẫu 3 <span class="m-code">H</span></button>.</div>
         <div><strong>Trùng tâm bên Phải hoặc Trái</strong> → đổi hai cặp kề nhau. Xoay <strong>cả khối</strong> để một cặp cần đổi nằm ở Trước và Phải. Kiểm tra Cạnh Trước trùng tâm Phải, Cạnh Phải trùng tâm Trước, rồi chọn <button class="line-link" data-pattern="pll-z">mẫu 4 <span class="m-code">Z</span></button>.</div>
+        <div class="stuck-goal-strip cols-2" id="b13-zero-solid-visuals"></div>
       </div>
       <div class="grid-2">
         <div class="guide-stack">
@@ -3471,6 +3479,400 @@ renderCrossDemo();
         <div class="sg-cap">Hai viên ở Trên và không chạm nhau.</div>
       </div>
     `;
+
+    // Helper for standalone single isometric cubies (shared by B6 find visuals)
+    function drawCubieStandalone(cx, cy, s, faces) {
+      const cdx = +(s * 0.866).toFixed(1), cdy = +(s * 0.5).toFixed(1), cdz = s;
+      const pT = [cx, cy - 2*cdy], pL = [cx - cdx, cy - cdy], pM = [cx, cy], pR = [cx + cdx, cy - cdy];
+      const pBL = [cx - cdx, cy - cdy + cdz], pBM = [cx, cy + cdz], pBR = [cx + cdx, cy - cdy + cdz];
+      const uQ = inset([pT, pR, pM, pL], 0.10);
+      const fQ = inset([pL, pM, pBM, pBL], 0.10);
+      const rQ = inset([pM, pR, pBR, pBM], 0.10);
+      let g = `<polygon points="${poly([pT,pR,pBR,pBM,pBL,pL])}" fill="#0f172a" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>`;
+      g += `<polygon points="${poly(uQ)}" fill="${COL[faces.U||'X']}" stroke="#1e293b" stroke-width="0.7" opacity="${faces.U?1:0.55}"/>`;
+      g += `<polygon points="${poly(fQ)}" fill="${COL[faces.F||'X2']}" stroke="#1e293b" stroke-width="0.7" opacity="${faces.F?1:0.55}"/>`;
+      g += `<polygon points="${poly(rQ)}" fill="${COL[faces.R||'X2']}" stroke="#1e293b" stroke-width="0.7" opacity="${faces.R?1:0.55}"/>`;
+      return g;
+    }
+
+    // Visual Strip A: B6 "Giữ an toàn cho viên còn lại" (3-panel storyboard)
+    const parkHost = document.getElementById('stuck6-park-visuals');
+    if (parkHost) {
+      const sDanger = {
+        ...baseCentersAndCross(),
+        F21:'G', R21:'R',           // Edge R-G stuck in FR middle slot
+        U22:'G', F22:'R', R22:'W'   // Partner Corner W-R-G sitting right above FR at UFR!
+      };
+      const ufrBox = [pt(2,3,3), pt(3,3,3), pt(3,2,3), pt(3,2,2), pt(3,3,2), pt(2,3,2)];
+      const pSvg1 = `<svg class="sg-svg" viewBox="0 0 264 176" role="img" aria-label="Cảnh báo: nếu Góc đứng ở Trước–Phải, nhấc khe sẽ kéo Góc tụt xuống">
+        <defs>
+          <marker id="pk-arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#dc2626"/>
+          </marker>
+        </defs>
+        ${buildIsoCube({ stickers: sDanger, hi: { U22:'#dc2626', F22:'#dc2626', R22:'#dc2626', F21:'#f59e0b', R21:'#f59e0b' } })}
+        <polygon points="${poly(ufrBox)}" fill="rgba(220,38,38,0.12)" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="3.5 2.5"/>
+        <!-- Corner danger callout left -->
+        <line x1="108" y1="74" x2="72" y2="48" stroke="#dc2626" stroke-width="1.6"/>
+        <rect x="4" y="24" width="84" height="30" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+        <text x="46" y="37" text-anchor="middle" font-size="8.6" font-weight="900" fill="#b91c1c">Góc đứng chắn!</text>
+        <text x="46" y="48.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="#991b1b">(Trên–Trước–Phải)</text>
+        <!-- Red arrow pulling corner down into slot -->
+        <path d="M 140 78 Q 168 96 140 120" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" opacity="0.9"/>
+        <path d="M 140 78 Q 168 96 140 120" fill="none" stroke="#dc2626" stroke-width="2.4" marker-end="url(#pk-arr-red)"/>
+        <rect x="168" y="86" width="92" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+        <text x="214" y="100" text-anchor="middle" font-size="8.6" font-weight="900" fill="#b91c1c">Kéo tụt xuống!</text>
+        <text x="214" y="112" text-anchor="middle" font-size="7.7" font-weight="700" fill="#991b1b">nếu làm Phải ↑ ngay</text>
+        <!-- Bottom pill -->
+        <rect x="16" y="146" width="232" height="22" rx="11" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+        <text x="132" y="160.5" text-anchor="middle" font-size="8.6" font-weight="800" fill="#b91c1c">Đổi chỗ 2 viên: Cạnh lên thì Góc lại kẹt!</text>
+      </svg>`;
+
+      // Panel 2: Top-down view showing U' (Trên ->) moving Corner from Trước–Phải to Sau–Phải
+      const pSvg2 = `<svg class="sg-svg" viewBox="0 0 264 176" role="img" aria-label="Gạt Trên sang Phải đưa Góc từ Trước–Phải ra chỗ đỗ an toàn Sau–Phải">
+        <defs>
+          <marker id="pk-arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <!-- Side wall bars -->
+        <rect x="92" y="10" width="80" height="15" rx="4" fill="#f97316"/>
+        <text x="132" y="20.5" text-anchor="middle" font-size="8.4" font-weight="800" fill="#fff">Sau (Cam)</text>
+        <rect x="92" y="121" width="80" height="15" rx="4" fill="#dc2626"/>
+        <text x="132" y="131.5" text-anchor="middle" font-size="8.4" font-weight="800" fill="#fff">Trước (Đỏ)</text>
+        <rect x="66" y="45" width="15" height="56" rx="4" fill="#2563eb"/>
+        <text x="73.5" y="76" text-anchor="middle" font-size="7.6" font-weight="800" fill="#fff" transform="rotate(-90 73.5 73)">Trái</text>
+        <rect x="183" y="45" width="15" height="56" rx="4" fill="#16a34a"/>
+        <text x="190.5" y="76" text-anchor="middle" font-size="7.6" font-weight="800" fill="#fff" transform="rotate(90 190.5 73)">Phải</text>
+        <!-- 3x3 Top face grid -->
+        <rect x="86" y="29" width="92" height="88" rx="7" fill="#1e293b"/>
+        <!-- 9 stickers -->
+        <rect x="90" y="33" width="26" height="25" rx="3.5" fill="#475569"/>
+        <rect x="119" y="33" width="26" height="25" rx="3.5" fill="#475569"/>
+        <rect x="148" y="33" width="26" height="25" rx="3.5" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+        <text x="161" y="49" text-anchor="middle" font-size="8.6" font-weight="900" fill="#15803d">Góc ✓</text>
+
+        <rect x="90" y="61" width="26" height="25" rx="3.5" fill="#475569"/>
+        <rect x="119" y="61" width="26" height="25" rx="3.5" fill="#facc15"/>
+        <rect x="148" y="61" width="26" height="25" rx="3.5" fill="#475569"/>
+
+        <rect x="90" y="89" width="26" height="25" rx="3.5" fill="#475569"/>
+        <rect x="119" y="89" width="26" height="25" rx="3.5" fill="#475569"/>
+        <rect x="148" y="89" width="26" height="25" rx="3.5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3 2"/>
+        <text x="161" y="105" text-anchor="middle" font-size="8" font-weight="800" fill="#b91c1c">Cũ</text>
+
+        <!-- Blue counter-clockwise U' (Trên ->) arrow from UFR up to UBR -->
+        <path d="M 161 92 L 161 59" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
+        <path d="M 161 92 L 161 61" fill="none" stroke="#2563eb" stroke-width="2.8" marker-end="url(#pk-arr-blue)"/>
+
+        <!-- Right callout badge -->
+        <rect x="202" y="25" width="58" height="36" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+        <text x="231" y="40" text-anchor="middle" font-size="8.3" font-weight="900" fill="#15803d">Sau–Phải</text>
+        <text x="231" y="52" text-anchor="middle" font-size="7.6" font-weight="800" fill="#166534">Đỗ an toàn</text>
+        <line x1="202" y1="44" x2="176" y2="44" stroke="#16a34a" stroke-width="1.5"/>
+
+        <!-- Left direction helper -->
+        <rect x="4" y="84" width="58" height="32" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+        <text x="33" y="98" text-anchor="middle" font-size="8.6" font-weight="900" fill="#1d4ed8">Gạt Trên →</text>
+        <text x="33" y="109.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1e40af">1 động tác!</text>
+
+        <!-- Bottom pill -->
+        <rect x="18" y="146" width="228" height="22" rx="11" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="132" y="160.5" text-anchor="middle" font-size="8.8" font-weight="800" fill="#1d4ed8">Gạt Trên → né Góc ra Sau–Phải trước khi nhấc</text>
+      </svg>`;
+
+      // Panel 3: After R U R', Edge is at UF and Corner returned safely to UBR!
+      const sSafeEnd = {
+        ...baseCentersAndCross(),
+        U12:'G', F12:'R', // Edge R-G now lifted to Top (UF)
+        U20:'R', R02:'W'  // Corner W-R-G stays safely on Top (UBR) with Green on back
+      };
+      const ubrBackTab = [
+        [pt(2,0,3)[0]+3, pt(2,0,3)[1]-2],
+        [pt(3,0,3)[0]+3, pt(3,0,3)[1]-2],
+        [pt(3,0,3)[0]+10, pt(3,0,3)[1]-6],
+        [pt(2,0,3)[0]+10, pt(2,0,3)[1]-6]
+      ];
+      const pSvg3 = `<svg class="sg-svg" viewBox="0 0 264 176" role="img" aria-label="Kết quả sau 3 động tác: cả Cạnh và Góc đều nằm trên tầng Trên an toàn">
+        ${buildIsoCube({ stickers: sSafeEnd, hi: { U12:'#16a34a', F12:'#16a34a', U20:'#16a34a', R02:'#16a34a' } })}
+        <polygon points="${poly(ubrBackTab)}" fill="${COL.G}" stroke="#15803d" stroke-width="1.3"/>
+        <polyline points="${poly([pt(0,3,2), pt(3,3,2), pt(3,0,2)])}" fill="none" stroke="#16a34a" stroke-width="2.2"/>
+        <!-- Edge label left -->
+        <line x1="104" y1="54" x2="72" y2="34" stroke="#16a34a" stroke-width="1.6"/>
+        <rect x="4" y="18" width="76" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+        <text x="42" y="33.5" text-anchor="middle" font-size="8.8" font-weight="900" fill="#15803d">Cạnh đã lên ✓</text>
+        <!-- Corner label right -->
+        <line x1="164" y1="56" x2="180" y2="56" stroke="#16a34a" stroke-width="1.6"/>
+        <rect x="178" y="40" width="82" height="32" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+        <text x="219" y="54" text-anchor="middle" font-size="8.8" font-weight="900" fill="#15803d">Góc vẫn ở Trên</text>
+        <text x="219" y="65.5" text-anchor="middle" font-size="7.8" font-weight="700" fill="#166534">Không bị kéo tụt!</text>
+        <!-- Bottom pill -->
+        <rect x="20" y="146" width="224" height="22" rx="11" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+        <text x="132" y="160.5" text-anchor="middle" font-size="8.8" font-weight="900" fill="#15803d">✓ Cả 2 viên đều ở tầng Trên &amp; tách rời!</text>
+      </svg>`;
+
+      parkHost.innerHTML = `
+        <div class="sg-card sg-bad">
+          <span class="sg-badge">1. ❌ Chưa né: Góc đứng chắn đường</span>
+          ${pSvg1}
+          <div class="sg-cap">Góc đang ở <strong>Trước–Phải</strong> → bấm <strong>Phải ↑ · Trên ← · Phải ↓</strong> ngay sẽ kéo Góc tụt xuống khe!</div>
+        </div>
+        <div class="sg-card">
+          <span class="sg-badge">2. ✅ Gạt Trên → né ra Sau–Phải</span>
+          ${pSvg2}
+          <div class="sg-cap">Gạt <strong>Trên →</strong> 1 động tác đưa Góc đỗ an toàn ra góc <strong>Sau–Phải</strong> trước khi nhấc khe.</div>
+        </div>
+        <div class="sg-card sg-good">
+          <span class="sg-badge">3. ✅ Nhấc 3 động tác: Cả 2 cùng ở Trên!</span>
+          ${pSvg3}
+          <div class="sg-cap">Cạnh được nhấc lên tầng Trên, còn Góc vẫn quay lại <strong>Sau–Phải</strong> an toàn!</div>
+        </div>
+      `;
+    }
+
+    // Visual Strip B: B6 "Tìm 2 viên: Góc 3 màu vs Cạnh 2 màu"
+    const findHost = document.getElementById('step6-find-visuals');
+    if (findHost) {
+      const fSvg1 = `<svg class="sg-svg" viewBox="0 0 264 134" role="img" aria-label="Nhận diện viên Góc 3 màu Trắng Đỏ Xanh lá">
+        ${drawCubieStandalone(92, 66, 29, { U:'W', F:'G', R:'R' })}
+        <text x="92" y="55" text-anchor="middle" font-size="8.2" font-weight="900" fill="#334155">Trắng</text>
+        <line x1="120" y1="54" x2="146" y2="36" stroke="#475569" stroke-width="1.5"/>
+        <rect x="146" y="20" width="110" height="24" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+        <text x="201" y="35.5" text-anchor="middle" font-size="8.8" font-weight="900" fill="#1e293b">1. Luôn có màu Trắng</text>
+        <line x1="120" y1="74" x2="146" y2="74" stroke="#dc2626" stroke-width="1.5"/>
+        <rect x="146" y="56" width="110" height="36" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+        <text x="201" y="71" text-anchor="middle" font-size="8.6" font-weight="900" fill="#b45309">2. Kèm 2 màu tâm</text>
+        <text x="201" y="84" text-anchor="middle" font-size="8.2" font-weight="800" fill="#92400e">Đỏ (Trước) + Xanh lá (Phải)</text>
+        <rect x="18" y="106" width="228" height="21" rx="10.5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="132" y="119.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1d4ed8">Chỉ nằm ở 8 đỉnh khối (4 góc Trên hoặc 4 góc Đáy)</text>
+      </svg>`;
+
+      const fSvg2 = `<svg class="sg-svg" viewBox="0 0 264 134" role="img" aria-label="Nhận diện viên Cạnh 2 màu Đỏ Xanh lá">
+        ${drawCubieStandalone(92, 66, 29, { F:'R', R:'G' })}
+        <line x1="118" y1="68" x2="146" y2="36" stroke="#16a34a" stroke-width="1.5"/>
+        <rect x="146" y="20" width="110" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+        <text x="201" y="35.5" text-anchor="middle" font-size="8.8" font-weight="900" fill="#15803d">Chỉ đúng 2 màu tâm</text>
+        <rect x="146" y="56" width="110" height="36" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+        <text x="201" y="71" text-anchor="middle" font-size="8.6" font-weight="900" fill="#b91c1c">KHÔNG có Trắng</text>
+        <text x="201" y="84" text-anchor="middle" font-size="8.4" font-weight="900" fill="#b91c1c">KHÔNG có Vàng!</text>
+        <rect x="18" y="106" width="228" height="21" rx="10.5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="132" y="119.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1d4ed8">Quét 4 cạnh tầng Trên trước, rồi 4 khe tầng Giữa</text>
+      </svg>`;
+
+      findHost.innerHTML = `
+        <div class="sg-card">
+          <span class="sg-badge">Cách nhận ra Góc (3 màu)</span>
+          ${fSvg1}
+        </div>
+        <div class="sg-card">
+          <span class="sg-badge">Cách nhận ra Cạnh (2 màu)</span>
+          ${fSvg2}
+        </div>
+      `;
+    }
+
+    // Visual Strip C: B4 "Quy tắc Bãi đỗ xe 4 chỗ" (2-panel X-ray bottom parking lot)
+    const b4Host = document.getElementById('b4-parking-visuals');
+    if (b4Host) {
+      const b4Svg1 = `<svg class="sg-svg" viewBox="0 0 264 152" role="img" aria-label="Nếu chỗ đậu đã có viên Trắng, thả viên mới sẽ đá bay viên cũ">
+        <defs>
+          <marker id="b4-arr-red" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#dc2626"/>
+          </marker>
+        </defs>
+        <circle cx="116" cy="68" r="54" fill="rgba(148,163,184,0.10)" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Center White -->
+        <rect x="99" y="51" width="34" height="34" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+        <text x="116" y="71" text-anchor="middle" font-size="8.5" font-weight="900" fill="#334155">Tâm</text>
+        <!-- 4 slots: Top=Trước(occupied), Right=Phải(occupied!), Bottom=Sau(empty), Left=Trái(empty) -->
+        <rect x="99" y="14" width="34" height="30" rx="5" fill="#f8fafc" stroke="#16a34a" stroke-width="2"/>
+        <text x="116" y="32" text-anchor="middle" font-size="7.8" font-weight="900" fill="#15803d">Trắng ✓</text>
+        <rect x="139" y="53" width="34" height="30" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+        <text x="156" y="71" text-anchor="middle" font-size="7.8" font-weight="900" fill="#b91c1c">Đã có!</text>
+        <rect x="99" y="92" width="34" height="30" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <text x="116" y="110" text-anchor="middle" font-size="7.8" font-weight="800" fill="#15803d">TRỐNG</text>
+        <rect x="59" y="53" width="34" height="30" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <text x="76" y="71" text-anchor="middle" font-size="7.8" font-weight="800" fill="#15803d">TRỐNG</text>
+        <!-- Incoming collision arrow on Phải -->
+        <line x1="212" y1="68" x2="177" y2="68" stroke="#dc2626" stroke-width="2.6" marker-end="url(#b4-arr-red)"/>
+        <rect x="192" y="38" width="68" height="24" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+        <text x="226" y="53.5" text-anchor="middle" font-size="8.2" font-weight="900" fill="#b91c1c">Thả vào Phải</text>
+        <text x="226" y="86" text-anchor="middle" font-size="8.2" font-weight="900" fill="#b91c1c">Đá bay viên cũ!</text>
+        <rect x="18" y="128" width="228" height="20" rx="10" fill="#fee2e2" stroke="#fca5a5" stroke-width="1"/>
+        <text x="132" y="141" text-anchor="middle" font-size="8.4" font-weight="800" fill="#b91c1c">Chỗ đáp bên Phải đã có Trắng → KHÔNG thả thẳng!</text>
+      </svg>`;
+
+      const b4Svg2 = `<svg class="sg-svg" viewBox="0 0 264 152" role="img" aria-label="Xoay Đáy đưa chỗ trống vào dưới mặt Phải rồi mới thả viên Trắng mới xuống">
+        <defs>
+          <marker id="b4-arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb"/>
+          </marker>
+          <marker id="b4-arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#16a34a"/>
+          </marker>
+        </defs>
+        <circle cx="116" cy="68" r="54" fill="rgba(22,163,74,0.06)" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <!-- Center White -->
+        <rect x="99" y="51" width="34" height="34" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+        <text x="116" y="71" text-anchor="middle" font-size="8.5" font-weight="900" fill="#334155">Tâm</text>
+        <!-- After rotating bottom: Sau & Trái hold old whites, Phải is EMPTY! -->
+        <rect x="99" y="14" width="34" height="30" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <text x="116" y="32" text-anchor="middle" font-size="7.8" font-weight="800" fill="#15803d">TRỐNG</text>
+        <rect x="139" y="53" width="34" height="30" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="2.4" stroke-dasharray="3 2"/>
+        <text x="156" y="71" text-anchor="middle" font-size="7.8" font-weight="900" fill="#15803d">TRỐNG ✓</text>
+        <rect x="99" y="92" width="34" height="30" rx="5" fill="#f8fafc" stroke="#16a34a" stroke-width="2"/>
+        <text x="116" y="110" text-anchor="middle" font-size="7.8" font-weight="900" fill="#15803d">Trắng ✓</text>
+        <rect x="59" y="53" width="34" height="30" rx="5" fill="#f8fafc" stroke="#16a34a" stroke-width="2"/>
+        <text x="76" y="71" text-anchor="middle" font-size="7.8" font-weight="900" fill="#15803d">Trắng ✓</text>
+        <!-- Blue curved bottom-rotation arrow -->
+        <path d="M 54 94 Q 58 118 88 120" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#b4-arr-blue)"/>
+        <rect x="2" y="76" width="52" height="22" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+        <text x="28" y="90" text-anchor="middle" font-size="8" font-weight="900" fill="#1d4ed8">Xoay Đáy</text>
+        <!-- Safe green drop arrow on Phải -->
+        <line x1="212" y1="68" x2="177" y2="68" stroke="#16a34a" stroke-width="2.6" marker-end="url(#b4-arr-green)"/>
+        <rect x="190" y="38" width="70" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+        <text x="225" y="53.5" text-anchor="middle" font-size="8.2" font-weight="900" fill="#15803d">Thả xuống ✓</text>
+        <rect x="18" y="128" width="228" height="20" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+        <text x="132" y="141" text-anchor="middle" font-size="8.4" font-weight="900" fill="#15803d">✓ Xoay Đáy né chỗ TRỐNG vào trước rồi mới thả!</text>
+      </svg>`;
+
+      b4Host.innerHTML = `
+        <div class="sg-card sg-bad">
+          <span class="sg-badge">1. ❌ Chỗ đáp đã có Trắng</span>
+          ${b4Svg1}
+        </div>
+        <div class="sg-card sg-good">
+          <span class="sg-badge">2. ✅ Xoay Đáy lấy chỗ TRỐNG</span>
+          ${b4Svg2}
+        </div>
+      `;
+    }
+
+    // Visual Strip D: B12 "Cặp mắt cùng màu" (Headlights recognition)
+    const b12Host = document.getElementById('b12-eyes-visuals');
+    if (b12Host) {
+      const b12Svg1 = `<svg class="sg-svg" viewBox="0 0 264 134" role="img" aria-label="Mặt bên có cặp mắt: hai ô góc hàng trên cùng màu Xanh dương">
+        <!-- Top Yellow strip -->
+        <rect x="86" y="12" width="92" height="10" rx="3" fill="#facc15" stroke="#1e293b" stroke-width="1.2"/>
+        <!-- 3x3 Side face -->
+        <rect x="86" y="25" width="92" height="72" rx="6" fill="#1e293b"/>
+        <!-- Top row: Blue | Orange (ignored) | Blue -->
+        <rect x="90" y="29" width="26" height="20" rx="3" fill="#2563eb"/>
+        <rect x="119" y="29" width="26" height="20" rx="3" fill="#f97316" opacity="0.55"/>
+        <rect x="148" y="29" width="26" height="20" rx="3" fill="#2563eb"/>
+        <!-- Lower 2 solved rows (dimmed neutral) -->
+        <rect x="90" y="52" width="84" height="41" rx="3" fill="#475569" opacity="0.55"/>
+        <text x="132" y="76" text-anchor="middle" font-size="8.2" font-weight="800" fill="#e2e8f0">2 tầng dưới đã xong</text>
+        <!-- Highlight circles on the 2 matching outer corners -->
+        <rect x="88" y="27" width="30" height="24" rx="5" fill="none" stroke="#16a34a" stroke-width="2.6"/>
+        <rect x="146" y="27" width="30" height="24" rx="5" fill="none" stroke="#16a34a" stroke-width="2.6"/>
+        <!-- Callouts -->
+        <rect x="6" y="24" width="74" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+        <text x="43" y="37" text-anchor="middle" font-size="8.2" font-weight="900" fill="#15803d">2 góc cùng màu</text>
+        <text x="43" y="48.5" text-anchor="middle" font-size="7.6" font-weight="700" fill="#166534">(= 1 cặp mắt!)</text>
+        <rect x="184" y="24" width="74" height="30" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="221" y="37" text-anchor="middle" font-size="8" font-weight="800" fill="#334155">Mặc kệ ô giữa</text>
+        <text x="221" y="48.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748b">(khác màu kệ nó)</text>
+        <!-- Bottom pill -->
+        <rect x="16" y="106" width="232" height="21" rx="10.5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+        <text x="132" y="119.5" text-anchor="middle" font-size="8.6" font-weight="900" fill="#15803d">✓ Đưa cặp mắt này sang bên TRÁI → xoay Mẫu 1</text>
+      </svg>`;
+
+      const b12Svg2 = `<svg class="sg-svg" viewBox="0 0 264 134" role="img" aria-label="Không có mặt nào có cặp mắt: hai ô góc hàng trên khác màu nhau">
+        <rect x="86" y="12" width="92" height="10" rx="3" fill="#facc15" stroke="#1e293b" stroke-width="1.2"/>
+        <rect x="86" y="25" width="92" height="72" rx="6" fill="#1e293b"/>
+        <!-- Top row: Red | Blue | Orange (corners differ!) -->
+        <rect x="90" y="29" width="26" height="20" rx="3" fill="#dc2626"/>
+        <rect x="119" y="29" width="26" height="20" rx="3" fill="#2563eb" opacity="0.55"/>
+        <rect x="148" y="29" width="26" height="20" rx="3" fill="#f97316"/>
+        <rect x="90" y="52" width="84" height="41" rx="3" fill="#475569" opacity="0.55"/>
+        <text x="132" y="76" text-anchor="middle" font-size="8.2" font-weight="800" fill="#e2e8f0">Cả 4 mặt đều lệch góc</text>
+        <rect x="88" y="27" width="30" height="24" rx="5" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="3 2"/>
+        <rect x="146" y="27" width="30" height="24" rx="5" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="3 2"/>
+        <rect x="184" y="24" width="74" height="30" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.3"/>
+        <text x="221" y="37" text-anchor="middle" font-size="8.2" font-weight="900" fill="#b91c1c">2 góc khác màu</text>
+        <text x="221" y="48.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="#991b1b">(Đỏ ≠ Cam)</text>
+        <rect x="16" y="106" width="232" height="21" rx="10.5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="132" y="119.5" text-anchor="middle" font-size="8.6" font-weight="900" fill="#b45309">Cầm mặt nào ở Trước cũng được → xoay Mẫu 2</text>
+      </svg>`;
+
+      b12Host.innerHTML = `
+        <div class="sg-card sg-good">
+          <span class="sg-badge">Có 1 cặp mắt cùng màu</span>
+          ${b12Svg1}
+        </div>
+        <div class="sg-card sg-bad">
+          <span class="sg-badge">Không có mặt nào có cặp mắt</span>
+          ${b12Svg2}
+        </div>
+      `;
+    }
+
+    // Visual Strip E: B13 "0 mặt liền: Đổi đối diện (Mẫu 3) vs Đổi kề nhau (Mẫu 4)"
+    const b13ZeroHost = document.getElementById('b13-zero-solid-visuals');
+    if (b13ZeroHost) {
+      const zSvg1 = `<svg class="sg-svg" viewBox="0 0 264 150" role="img" aria-label="Mẫu 3: Cạnh Trước mang màu đối diện là Cam nên đổi 2 cặp đối diện">
+        <defs>
+          <marker id="z3-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#1d4ed8"/>
+          </marker>
+        </defs>
+        <!-- Outer center color pills -->
+        <rect x="95" y="6" width="74" height="14" rx="4" fill="#f97316"/><text x="132" y="16" text-anchor="middle" font-size="7.8" font-weight="800" fill="#fff">Tâm Sau (Cam)</text>
+        <rect x="95" y="106" width="74" height="14" rx="4" fill="#dc2626"/><text x="132" y="116" text-anchor="middle" font-size="7.8" font-weight="800" fill="#fff">Tâm Trước (Đỏ)</text>
+        <rect x="64" y="42" width="16" height="42" rx="4" fill="#2563eb"/>
+        <rect x="184" y="42" width="16" height="42" rx="4" fill="#16a34a"/>
+        <!-- Yellow top face -->
+        <rect x="88" y="26" width="88" height="74" rx="6" fill="#1e293b"/>
+        <rect x="92" y="30" width="80" height="66" rx="4" fill="#facc15"/>
+        <!-- Edge stickers on outer rim -->
+        <rect x="119" y="21" width="26" height="7" rx="2" fill="#dc2626" stroke="#0f172a" stroke-width="1"/>
+        <rect x="119" y="98" width="26" height="7" rx="2" fill="#f97316" stroke="#0f172a" stroke-width="1.8"/>
+        <rect x="82" y="52" width="7" height="22" rx="2" fill="#16a34a" stroke="#0f172a" stroke-width="1"/>
+        <rect x="175" y="52" width="7" height="22" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1"/>
+        <!-- Cross swap arrows -->
+        <line x1="132" y1="36" x2="132" y2="90" stroke="#1d4ed8" stroke-width="2.6" marker-start="url(#z3-arr)" marker-end="url(#z3-arr)"/>
+        <line x1="99" y1="63" x2="165" y2="63" stroke="#1d4ed8" stroke-width="2.6" marker-start="url(#z3-arr)" marker-end="url(#z3-arr)"/>
+        <rect x="14" y="126" width="236" height="20" rx="10" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="132" y="139" text-anchor="middle" font-size="8.4" font-weight="900" fill="#1d4ed8">Cạnh Trước màu Cam (đối diện Đỏ) → Đổi chéo Mẫu 3</text>
+      </svg>`;
+
+      const zSvg2 = `<svg class="sg-svg" viewBox="0 0 264 150" role="img" aria-label="Mẫu 4: Cạnh Trước mang màu Xanh lá của tâm Phải nên đổi 2 cặp kề nhau">
+        <defs>
+          <marker id="z4-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#7e22ce"/>
+          </marker>
+        </defs>
+        <rect x="95" y="6" width="74" height="14" rx="4" fill="#f97316"/><text x="132" y="16" text-anchor="middle" font-size="7.8" font-weight="800" fill="#fff">Tâm Sau (Cam)</text>
+        <rect x="95" y="106" width="74" height="14" rx="4" fill="#dc2626"/><text x="132" y="116" text-anchor="middle" font-size="7.8" font-weight="800" fill="#fff">Tâm Trước (Đỏ)</text>
+        <rect x="64" y="42" width="16" height="42" rx="4" fill="#2563eb"/>
+        <rect x="184" y="42" width="16" height="42" rx="4" fill="#16a34a"/>
+        <text x="232" y="66" text-anchor="middle" font-size="8" font-weight="900" fill="#15803d">Tâm Phải</text>
+        <rect x="88" y="26" width="88" height="74" rx="6" fill="#1e293b"/>
+        <rect x="92" y="30" width="80" height="66" rx="4" fill="#facc15"/>
+        <!-- Edge stickers: Front=Green, Right=Red, Back=Blue, Left=Orange -->
+        <rect x="119" y="21" width="26" height="7" rx="2" fill="#2563eb" stroke="#0f172a" stroke-width="1"/>
+        <rect x="119" y="98" width="26" height="7" rx="2" fill="#16a34a" stroke="#0f172a" stroke-width="1.8"/>
+        <rect x="82" y="52" width="7" height="22" rx="2" fill="#f97316" stroke="#0f172a" stroke-width="1"/>
+        <rect x="175" y="52" width="7" height="22" rx="2" fill="#dc2626" stroke="#0f172a" stroke-width="1.8"/>
+        <!-- Adjacent swap curved arrows: Front <-> Right and Back <-> Left -->
+        <path d="M 136 90 Q 162 84 166 66" fill="none" stroke="#7e22ce" stroke-width="2.6" marker-start="url(#z4-arr)" marker-end="url(#z4-arr)"/>
+        <path d="M 128 36 Q 102 42 98 60" fill="none" stroke="#7e22ce" stroke-width="2.6" marker-start="url(#z4-arr)" marker-end="url(#z4-arr)"/>
+        <rect x="12" y="126" width="240" height="20" rx="10" fill="#f3e8ff" stroke="#c084fc" stroke-width="1"/>
+        <text x="132" y="139" text-anchor="middle" font-size="8.2" font-weight="900" fill="#7e22ce">Cạnh Trước Xanh lá (tâm Phải) → Đổi kề Mẫu 4</text>
+      </svg>`;
+
+      b13ZeroHost.innerHTML = `
+        <div class="sg-card">
+          <span class="sg-badge">Đổi 2 cặp đối diện → Mẫu 3</span>
+          ${zSvg1}
+        </div>
+        <div class="sg-card">
+          <span class="sg-badge">Đổi 2 cặp kề nhau → Mẫu 4</span>
+          ${zSvg2}
+        </div>
+      `;
+    }
   })();
 
   function crossOnlyBase() {
