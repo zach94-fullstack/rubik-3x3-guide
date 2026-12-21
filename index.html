@@ -1104,32 +1104,54 @@
         <br>Để dễ nhìn trên khối thật, từ Bước 6 đến Bước 9 ta luôn cầm: <span class="cpill cp-r">Đỏ ở Trước mặt</span> · <span class="cpill cp-g">Xanh lá bên Phải</span> · <span class="cpill cp-w">Trắng ở Đáy</span> — mục tiêu là <strong>khe Trước–Phải</strong> (cần cặp: <em>Góc Trắng–Đỏ–Xanh lá</em> và <em>Cạnh Đỏ–Xanh lá</em>).
       </div>
 
-      <div class="grid-2">
-        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <h3>Việc 1: Đưa cả 2 viên lên tầng Trên &amp; tách rời nhau</h3>
-          <div class="callout" style="padding:10px 12px;">
-            <strong>Nếu 1 trong 2 viên đang bị kẹt ở khe tầng dưới:</strong> nhấc nó lên tầng Trên bằng 3 nhịp:
-            <ul class="clean" style="margin-top:6px;">
-              <li>Kẹt khe <strong>Trước–Phải</strong> → <span class="act">Phải ↑</span> <span class="act">Trên ←</span> <span class="act">Phải ↓</span></li>
-              <li>Kẹt khe <strong>Trước–Trái</strong> → <span class="act">Trái ↑</span> <span class="act">Trên →</span> <span class="act">Trái ↓</span></li>
-              <li>Kẹt khe <strong>Sau–Phải</strong> → <span class="act">Phải ↓</span> <span class="act">Trên →</span> <span class="act">Phải ↑</span></li>
-              <li>Kẹt khe <strong>Sau–Trái</strong> → <span class="act">Trái ↓</span> <span class="act">Trên ←</span> <span class="act">Trái ↑</span></li>
-            </ul>
-          </div>
-          <div class="callout" style="padding:10px 12px;">
-            <strong>Nếu 2 viên đã lên tầng Trên nhưng dính sát nhau sai màu:</strong><br>
-            Xoay tầng Trên đưa viên góc ra góc Sau–Phải → giấu viên góc xuống đáy (<span class="act">Phải ↑</span>) → gạt tầng Trên đẩy viên cạnh chạy ra xa → kéo viên góc lên lại (<span class="act">Phải ↓</span>).
-          </div>
-        </div>
+      <!-- 6A: Interactive Stuck-Slot Visual Explainer & 3-Move Extractor -->
+      <div class="sub-bar" style="background:var(--warn-bg);border-color:var(--warn-bd);">
+        <strong style="color:var(--warn-fg);">Việc 1: "Kẹt khe tầng dưới" là như thế nào? &amp; Cách lôi 2 viên lên tầng Trên</strong>
+        <span class="tag warn">Bấm từng khe bên trái để xem khối 3D tự xoay tới chỗ kẹt!</span>
+      </div>
 
-        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <h3>Việc 2: Mẹo giấu an toàn 100%</h3>
-            <span class="tag good">Không phá 3 khe kia</span>
+      <div class="callout info">
+        <strong class="c-head">Hiểu nhanh trong 5 giây: "Kẹt khe" nghĩa là gì?</strong>
+        Khối Rubik có <strong>4 khe dọc ở 2 tầng dưới</strong> (Trước–Phải, Trước–Trái, Sau–Phải, Sau–Trái). Muốn ghép cặp <em>Góc Trắng–Đỏ–Xanh lá</em> và <em>Cạnh Đỏ–Xanh lá</em>, cả 2 viên phải đứng tách rời trên <strong>tầng Trên</strong>. Nếu 1 trong 2 viên lại nằm chôn sâu ở 2 tầng dưới (hoặc kẹt sai chiều trong khe) thì gọi là <strong>bị kẹt khe</strong> — chỉ cần <strong>3 nhịp xoay</strong> là lôi lên tầng Trên mà <em>không phá Dấu cộng Trắng ở Đáy</em>!
+      </div>
+
+      <div class="rescue-split">
+        <div class="rescue-tabs" id="stuck6-tabs"></div>
+
+        <div class="sim-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 id="stuck6-title"></h3>
+            <span class="small-muted" id="stuck6-cnt" style="font-weight:700;"></span>
           </div>
-          <p class="small-muted" style="margin:0;">Khi khe <strong>Trước–Phải đang trống</strong>, 2 cách tạm giấu dưới đây chỉ mở khe trống lên, hoàn toàn bảo vệ 3 khe bạn đã giải xong. Bấm nút thử để xem:</p>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;" id="golden-rule-interactive"></div>
+          <div class="sim-body">
+            <div class="sim-views">
+              <div class="sim-v"><span class="sim-cap">Khối 3D (tự xoay tới khe kẹt)</span><div id="stuck6-3d"></div></div>
+              <div class="sim-v"><span class="sim-cap">Sơ đồ 4 khe (nhìn từ trên)</span><div id="stuck6-map"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="now-action" id="stuck6-now"></div>
+              <div class="move-strip" id="stuck6-toks"></div>
+              <div class="btn-row">
+                <button class="btn sm" id="stuck6-s">⏮ Về đầu</button>
+                <button class="btn sm" id="stuck6-p">◀ Lùi</button>
+                <button class="btn sm primary" id="stuck6-play">▶ Tự chạy chậm</button>
+                <button class="btn sm" id="stuck6-n">Bước tiếp ▶</button>
+                <button class="btn sm" id="stuck6-e">⏭ Xem kết quả</button>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- 6B: Golden Rule safe hiding -->
+      <div class="sub-bar" style="background:var(--good-bg);border-color:var(--good-bd);">
+        <strong style="color:var(--good-fg);">Việc 2: Mẹo giấu an toàn 100% (Không phá 3 khe kia đã xếp)</strong>
+        <span class="tag good">Dùng liên tục ở Bước 7, 8, 9</span>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <p class="small-muted" style="margin:0;">Khi khe <strong>Trước–Phải đang trống</strong>, 2 cách tạm giấu viên góc xuống đáy dưới đây chỉ mở khe trống lên, hoàn toàn bảo vệ 3 khe bạn đã giải xong. Bấm nút thử để xem:</p>
+        <div class="grid-2" id="golden-rule-interactive"></div>
       </div>
 
       <div class="step-gate" data-gate="6"></div>
@@ -1772,19 +1794,30 @@ class Cube3DCanvas {
     this.canvas.addEventListener('dblclick', () => this.resetCamera());
   }
 
-  resetCamera() {
-    if (typeof requestAnimationFrame !== 'function') { this.yaw = DEFAULT_YAW; this.pitch = DEFAULT_PITCH; this.draw(); return; }
-    const sy = this.yaw, sp = this.pitch, t0 = performance.now(), dur = 280;
+  glideCamera(targetYawDeg, targetPitchDeg) {
+    const ty = targetYawDeg * Math.PI / 180;
+    const tp = (targetPitchDeg !== undefined ? targetPitchDeg : 28) * Math.PI / 180;
+    if (this.resetRaf && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(this.resetRaf); this.resetRaf = 0; }
+    if (typeof requestAnimationFrame !== 'function' || !this.ctx) { this.yaw = ty; this.pitch = tp; this.draw(); return; }
+    const sy = this.yaw, sp = this.pitch, t0 = performance.now(), dur = 340;
+    // Shortest angular delta for yaw
+    let dy = ty - sy;
+    while (dy > Math.PI) dy -= Math.PI * 2;
+    while (dy < -Math.PI) dy += Math.PI * 2;
     const stepCam = now => {
       const t = Math.min(1, (now - t0) / dur);
       const e = 1 - Math.pow(1 - t, 3);
-      this.yaw = sy + (DEFAULT_YAW - sy) * e;
-      this.pitch = sp + (DEFAULT_PITCH - sp) * e;
+      this.yaw = sy + dy * e;
+      this.pitch = sp + (tp - sp) * e;
       this.draw();
       if (t < 1) this.resetRaf = requestAnimationFrame(stepCam);
       else this.resetRaf = 0;
     };
     this.resetRaf = requestAnimationFrame(stepCam);
+  }
+
+  resetCamera() {
+    this.glideCamera(42, 28);
   }
 
   _camBasis() {
@@ -3138,7 +3171,272 @@ renderCrossDemo();
   renderSim();
 })();
 
-// Step 6: Interactive Golden Rule with 3D arrows
+// Step 6A: Visual Interactive "Kẹt khe tầng dưới" & 3-Move Extractor
+(function initStep6StuckSlots(){
+  function crossOnlyBase() {
+    const s = Array(54).fill('X');
+    s[U+4]='Y'; s[R+4]='G'; s[F+4]='R'; s[D+4]='W'; s[L+4]='B'; s[B+4]='O';
+    s[D+1]='W'; s[F+7]='R'; s[D+5]='W'; s[R+7]='G'; s[D+7]='W'; s[B+7]='O'; s[D+3]='W'; s[L+7]='B';
+    return s;
+  }
+
+  function draw4SlotsMapSVG(activeSlot, isDone) {
+    // Top-down map showing all 4 vertical slots (BL, BR, FL, FR) around the cube
+    const slots = [
+      { id:'BL', lbl:'Sau–Trái',    x:24,  y:28 },
+      { id:'BR', lbl:'Sau–Phải',    x:108, y:28 },
+      { id:'FL', lbl:'Trước–Trái',  x:24,  y:106 },
+      { id:'FR', lbl:'Trước–Phải',  x:108, y:106 }
+    ];
+    let svg = `<svg viewBox="0 0 200 198" width="160" height="158" role="img" aria-label="Sơ đồ 4 khe tầng dưới">`;
+    // Side wall color indicators
+    svg += `<rect x="64" y="6" width="72" height="16" rx="4" fill="#f97316"/><text x="100" y="17" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">Sau (Cam)</text>`;
+    svg += `<rect x="64" y="176" width="72" height="16" rx="4" fill="#dc2626"/><text x="100" y="187" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">Trước (Đỏ)</text>`;
+    svg += `<rect x="4" y="68" width="16" height="62" rx="4" fill="#2563eb"/><text x="12" y="102" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff" transform="rotate(-90 12 100)">Trái</text>`;
+    svg += `<rect x="180" y="68" width="16" height="62" rx="4" fill="#16a34a"/><text x="188" y="102" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff" transform="rotate(90 188 100)">Phải</text>`;
+
+    // Cube outline
+    svg += `<rect x="22" y="26" width="156" height="146" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.5"/>`;
+
+    if (activeSlot === 'TOP') {
+      // Special visual for 2 pieces stuck together on Top layer
+      svg += `<rect x="34" y="40" width="132" height="118" rx="10" fill="${isDone?'#dcfce7':'#fef3c7'}" stroke="${isDone?'#16a34a':'#d97706'}" stroke-width="2"/>`;
+      svg += `<text x="100" y="88" text-anchor="middle" font-size="11.5" font-weight="900" fill="${isDone?'#15803d':'#b45309'}">${isDone?'ĐÃ TÁCH RỜI ✓':'2 VIÊN DÍNH NHAU'}</text>`;
+      svg += `<text x="100" y="108" text-anchor="middle" font-size="9.5" font-weight="700" fill="${isDone?'#166534':'#92400e'}">${isDone?'Góc & Cạnh đã đứng xa nhau':'Đang dính sai màu ở tầng Trên'}</text>`;
+      return svg + `</svg>`;
+    }
+
+    for (const sl of slots) {
+      const isTarget = sl.id === activeSlot;
+      let fill = 'rgba(148,163,184,0.12)', stroke = '#cbd5e1', txtCol = '#64748b', status = 'Khe trống';
+      if (isTarget) {
+        if (isDone) {
+          fill = '#dcfce7'; stroke = '#16a34a'; txtCol = '#15803d'; status = 'ĐÃ LÊN TRÊN ✓';
+        } else {
+          fill = '#fef3c7'; stroke = '#d97706'; txtCol = '#b45309'; status = 'KẸT Ở ĐÂY!';
+        }
+      }
+      svg += `<rect x="${sl.x}" y="${sl.y}" width="68" height="64" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isTarget?2.4:1.2}"/>`;
+      svg += `<text x="${sl.x+34}" y="${sl.y+26}" text-anchor="middle" font-size="10" font-weight="800" fill="${isTarget?txtCol:'currentColor'}">${sl.lbl}</text>`;
+      svg += `<text x="${sl.x+34}" y="${sl.y+46}" text-anchor="middle" font-size="8.6" font-weight="900" fill="${txtCol}">${status}</text>`;
+    }
+    return svg + `</svg>`;
+  }
+
+  const STUCK_CASES = [
+    {
+      slot:'FR', yaw:42, pitch:26,
+      num:'Khe 1 · Trước–Phải',
+      tabTitle:'Kẹt khe Trước–Phải',
+      tabSub:'Viên Góc Trắng–Đỏ–Xanh lá bị kẹt lệch mặt ngay khe Trước–Phải',
+      title:'Lôi viên bị kẹt ở khe Trước–Phải lên tầng Trên (3 nhịp)',
+      makeStart() {
+        const s = crossOnlyBase();
+        s[F+8]='W'; s[R+6]='R'; s[D+2]='G'; // Twisted W-R-G corner stuck in FR!
+        return s;
+      },
+      moves:['R','U',"R'"],
+      explain:[
+        'Nhìn khối 3D: <strong>viên Góc Trắng–Đỏ–Xanh lá đang nằm kẹt ở góc dưới Trước–Phải</strong> (mặt Trắng quay ngang ra Trước chứ không úp đáy!). Bước 1: <strong>đẩy mặt Phải lên</strong> để nhấc nó lên tầng Trên.',
+        'Bước 2: <strong>gạt tầng Trên sang Trái</strong> để kéo viên đó chạy ra khỏi mặt Phải (tránh bị kéo tụt lại xuống đáy!).',
+        'Bước 3: <strong>kéo mặt Phải xuống</strong> để trả Dấu cộng Trắng ở Đáy về nguyên vẹn!',
+        '✓ Viên Góc Trắng–Đỏ–Xanh lá đã thoát kẹt lên nằm gọn trên tầng Trên, Dấu cộng Đáy vẫn nguyên vẹn 100%!'
+      ]
+    },
+    {
+      slot:'FL', yaw:-42, pitch:26,
+      num:'Khe 2 · Trước–Trái',
+      tabTitle:'Kẹt khe Trước–Trái',
+      tabSub:'Viên Cạnh Đỏ–Xanh lá chui nhầm vào khe tầng giữa bên Trái',
+      title:'Lôi viên bị kẹt ở khe Trước–Trái lên tầng Trên (3 nhịp)',
+      makeStart() {
+        const s = crossOnlyBase();
+        s[F+3]='R'; s[L+5]='G'; // R-G edge stuck in FL!
+        return s;
+      },
+      moves:["L'","U'",'L'],
+      explain:[
+        'Khối 3D đã xoay nhẹ sang bên Trái để bạn thấy rõ: <strong>viên Cạnh Đỏ–Xanh lá đang chui nhầm vào khe Trước–Trái</strong>! Bước 1: <strong>đẩy mặt Trái lên</strong> để nhấc nó lên tầng Trên.',
+        'Bước 2: <strong>gạt tầng Trên sang Phải</strong> để kéo viên cạnh ra khỏi mặt Trái.',
+        'Bước 3: <strong>kéo mặt Trái xuống</strong> để đóng lại Dấu cộng Trắng ở Đáy!',
+        '✓ Viên Cạnh Đỏ–Xanh lá đã lên thẳng tầng Trên, Dấu cộng Đáy còn nguyên vẹn!'
+      ]
+    },
+    {
+      slot:'BR', yaw:132, pitch:26,
+      num:'Khe 3 · Sau–Phải',
+      tabTitle:'Kẹt khe Sau–Phải',
+      tabSub:'Viên Cạnh Đỏ–Xanh lá chui nhầm ra khe phía Sau–Phải',
+      title:'Lôi viên bị kẹt ở khe Sau–Phải lên tầng Trên (3 nhịp)',
+      makeStart() {
+        const s = crossOnlyBase();
+        s[R+5]='G'; s[B+3]='R'; // R-G edge stuck in BR!
+        return s;
+      },
+      moves:["R'","U'",'R'],
+      explain:[
+        'Khối 3D đã xoay ra góc Sau–Phải để bạn nhìn thấy: <strong>viên Cạnh Đỏ–Xanh lá đang nằm kẹt ở khe Sau–Phải</strong>! Bước 1: <strong>kéo mặt Phải xuống</strong> (vì khe ở phía sau nên kéo xuống sẽ hất viên phía sau lên tầng Trên!).',
+        'Bước 2: <strong>gạt tầng Trên sang Phải</strong> để đẩy nó chạy khỏi mặt Phải.',
+        'Bước 3: <strong>đẩy mặt Phải lên lại</strong> để trả Dấu cộng Trắng về nguyên vẹn!',
+        '✓ Viên Cạnh Đỏ–Xanh lá đã lên gọn tầng Trên, Dấu cộng Đáy không suy chuyển!'
+      ]
+    },
+    {
+      slot:'BL', yaw:-132, pitch:26,
+      num:'Khe 4 · Sau–Trái',
+      tabTitle:'Kẹt khe Sau–Trái',
+      tabSub:'Viên Cạnh Đỏ–Xanh lá chui nhầm ra khe phía Sau–Trái',
+      title:'Lôi viên bị kẹt ở khe Sau–Trái lên tầng Trên (3 nhịp)',
+      makeStart() {
+        const s = crossOnlyBase();
+        s[L+3]='R'; s[B+5]='G'; // R-G edge stuck in BL!
+        return s;
+      },
+      moves:['L','U',"L'"],
+      explain:[
+        'Khối 3D đã xoay ra góc Sau–Trái: <strong>viên Cạnh Đỏ–Xanh lá đang nằm kẹt ở khe Sau–Trái</strong>! Bước 1: <strong>kéo mặt Trái xuống</strong> để hất viên ở khe sau–trái lên tầng Trên.',
+        'Bước 2: <strong>gạt tầng Trên sang Trái</strong> để kéo nó ra khỏi mặt Trái.',
+        'Bước 3: <strong>đẩy mặt Trái lên lại</strong> để trả Dấu cộng Trắng về nguyên vẹn!',
+        '✓ Viên Cạnh Đỏ–Xanh lá đã lên tầng Trên an toàn!'
+      ]
+    },
+    {
+      slot:'TOP', yaw:42, pitch:30,
+      num:'Trường hợp 5 · Dính sai màu',
+      tabTitle:'2 viên dính sát nhau sai màu trên tầng Trên',
+      tabSub:'Cả 2 đã ở tầng Trên nhưng dính lệch màu vào nhau → tách ra bằng 3 nhịp',
+      title:'Tách 2 viên đang dính sát nhau sai màu trên tầng Trên (3 nhịp)',
+      makeStart() {
+        const s = crossOnlyBase();
+        s[U+2]='R'; s[R+2]='W'; s[B+0]='G'; // Corner at UBR
+        s[U+1]='G'; s[B+1]='R';             // Edge touching at UB with mismatched colors!
+        return s;
+      },
+      moves:['R',"U'","R'"],
+      explain:[
+        'Nhìn trên mặt Đỉnh: <strong>viên Góc (góc Sau–Phải) và viên Cạnh (cạnh Sau) đang dính sát nhau nhưng lệch màu</strong>! Bước 1: <strong>đẩy mặt Phải lên</strong> để tạm giấu viên Góc xuống đáy (không phá 3 khe kia).',
+        'Bước 2: <strong>gạt tầng Trên sang Phải</strong> để đẩy viên Cạnh chạy sang bên Trái, tách hẳn khỏi viên Góc!',
+        'Bước 3: <strong>kéo mặt Phải xuống</strong> để nhấc viên Góc lên lại tầng Trên!',
+        '✓ Hai viên đã tách rời hoàn toàn trên tầng Trên — giờ bạn sẵn sàng sang Bước 7, 8, 9 để ghép cặp chuẩn!'
+      ]
+    }
+  ];
+
+  let kIdx = 0, kStep = 0, kPlaying = false, kTimer = null;
+  const k3d = document.getElementById('stuck6-3d');
+  const bPlay = document.getElementById('stuck6-play');
+
+  function stopK() {
+    kPlaying = false;
+    if (kTimer) { clearTimeout(kTimer); kTimer = null; }
+    cancelIsoAnim(k3d);
+    bPlay.textContent = '▶ Tự chạy chậm';
+  }
+  function stateAtK(n) {
+    const sc = STUCK_CASES[kIdx];
+    const s = sc.makeStart();
+    for (let i=0;i<n;i++) applyMove(s, sc.moves[i]);
+    return s;
+  }
+  function animKStep(dir, onAfter) {
+    const sc = STUCK_CASES[kIdx];
+    if (dir > 0 && kStep < sc.moves.length) {
+      const sBefore = stateAtK(kStep), mv = sc.moves[kStep];
+      kStep++;
+      animateIsoMove(k3d, sBefore, mv, { size:174 }, () => { renderKSim(); if (onAfter) onAfter(); });
+    } else if (dir < 0 && kStep > 0) {
+      const sBefore = stateAtK(kStep), mv = invertMoveTok(sc.moves[kStep-1]);
+      kStep--;
+      animateIsoMove(k3d, sBefore, mv, { size:174 }, () => { renderKSim(); if (onAfter) onAfter(); });
+    }
+  }
+  function runKAuto() {
+    if (!kPlaying) return;
+    const sc = STUCK_CASES[kIdx];
+    if (kStep < sc.moves.length) {
+      animKStep(1, () => {
+        if (!kPlaying) return;
+        if (kStep < sc.moves.length) kTimer = setTimeout(runKAuto, 420);
+        else stopK();
+      });
+    } else stopK();
+  }
+
+  function renderKTabs() {
+    const wrap = document.getElementById('stuck6-tabs');
+    wrap.innerHTML = STUCK_CASES.map((sc, i) => `
+      <button class="rtab-card ${i===kIdx?'active':''}" data-ki="${i}">
+        <span class="rtab-num">${sc.num}</span>
+        <span class="rtab-title">${sc.tabTitle}</span>
+        <span class="rtab-sub">${sc.tabSub}</span>
+      </button>
+    `).join('');
+    wrap.querySelectorAll('.rtab-card').forEach(b => {
+      b.onclick = () => {
+        stopK();
+        kIdx = Number(b.dataset.ki);
+        kStep = 0;
+        renderKTabs();
+        renderKSim(true);
+      };
+    });
+  }
+
+  function renderKSim(glideCam) {
+    const sc = STUCK_CASES[kIdx];
+    const s = stateAtK(kStep);
+    const nextTok = kStep < sc.moves.length ? sc.moves[kStep] : null;
+    const isDone = kStep === sc.moves.length;
+
+    document.getElementById('stuck6-title').textContent = sc.title;
+    document.getElementById('stuck6-cnt').textContent = `Nhịp ${kStep} / ${sc.moves.length}`;
+    mountCube3D(k3d, s, { size:174, nextMove:nextTok });
+    if (glideCam) getCube3D(k3d, 174).glideCamera(sc.yaw, sc.pitch);
+    document.getElementById('stuck6-map').innerHTML = draw4SlotsMapSVG(sc.slot, isDone);
+
+    const now = document.getElementById('stuck6-now');
+    if (isDone) {
+      now.className = 'now-action finished';
+      now.innerHTML = `<span class="now-badge">ĐÃ LÊN TRÊN ✓</span><strong>Hết kẹt rồi!</strong><div style="width:100%;font-size:13px;margin-top:2px;">${sc.explain[sc.moves.length]}</div>`;
+    } else {
+      now.className = 'now-action';
+      now.innerHTML = `<span class="now-badge">Nhịp ${kStep+1}/${sc.moves.length}</span><strong>${MOVE_VI[nextTok].full}</strong><div style="width:100%;font-size:13px;opacity:0.92;margin-top:2px;">${sc.explain[kStep]}</div>`;
+    }
+
+    const toksEl = document.getElementById('stuck6-toks');
+    toksEl.innerHTML = renderMoveStripHTML(sc.moves, kStep);
+    toksEl.querySelectorAll('.m-pill').forEach(el => {
+      el.onclick = () => {
+        stopK();
+        const target = Number(el.dataset.i)+1;
+        if (target === kStep + 1) animKStep(1);
+        else { kStep = target; renderKSim(); }
+      };
+    });
+
+    document.getElementById('stuck6-s').disabled = kStep === 0;
+    document.getElementById('stuck6-p').disabled = kStep === 0;
+    document.getElementById('stuck6-n').disabled = kStep === sc.moves.length;
+    document.getElementById('stuck6-e').disabled = kStep === sc.moves.length;
+  }
+
+  document.getElementById('stuck6-s').onclick = () => { stopK(); kStep = 0; renderKSim(); };
+  document.getElementById('stuck6-p').onclick = () => { stopK(); animKStep(-1); };
+  document.getElementById('stuck6-n').onclick = () => { stopK(); animKStep(1); };
+  document.getElementById('stuck6-e').onclick = () => { stopK(); kStep = STUCK_CASES[kIdx].moves.length; renderKSim(); };
+  bPlay.onclick = () => {
+    if (kPlaying) { stopK(); return; }
+    if (kStep >= STUCK_CASES[kIdx].moves.length) { kStep = 0; renderKSim(); }
+    kPlaying = true;
+    bPlay.textContent = '⏸ Dừng';
+    runKAuto();
+  };
+
+  renderKTabs();
+  renderKSim(false);
+})();
+
+// Step 6B: Interactive Golden Rule with 3D arrows
 (function initGoldenRule(){
   const base = f2lMaskedSolved();
   base[F+5]='X'; base[R+3]='X'; base[F+8]='X'; base[R+6]='X'; base[D+2]='X';
