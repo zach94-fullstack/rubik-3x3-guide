@@ -566,6 +566,29 @@
     color: #fff;
   }
   .now-action.finished .now-badge { background: #16a34a; }
+  .hl-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+    font-size: 11.6px;
+    font-weight: 700;
+    color: var(--muted-foreground, #475569);
+    margin-top: 2px;
+  }
+  .hl-key.done { color: var(--good-fg); }
+  .hl-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    border: 2.2px solid #0ea5e9;
+    background: rgba(56, 189, 248, 0.25);
+    flex-shrink: 0;
+  }
+  .hl-key.done .hl-dot {
+    border-color: #16a34a;
+    background: rgba(34, 197, 94, 0.28);
+  }
 
   /* Simulator container */
   .sim-box {
@@ -2323,10 +2346,10 @@ class Cube3DCanvas {
           ctx.lineWidth = 0.7;
           if (p.outlined) {
             ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 4.5;
+            ctx.lineWidth = 4.8;
             ctx.stroke();
-            ctx.strokeStyle = '#67e8f9';
-            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = this.opts.outlineColor || '#67e8f9';
+            ctx.lineWidth = 2.8;
           }
           ctx.stroke();
           ctx.restore();
@@ -2482,11 +2505,18 @@ function renderTopSVG(state, opts = {}) {
   const cell = 24, gap = 2, start = 21;
   let out = `<svg viewBox="0 0 120 130" width="${size}" height="${Math.round(size*130/120)}" role="img" aria-label="Nhìn từ trên xuống">`;
   out += `<rect x="18" y="18" width="84" height="84" rx="6" fill="#18181b"/>`;
+  const hlSet = opts.outline || null;
+  const hlCol = opts.outlineColor || '#0284c7';
   for (let r=0;r<3;r++) for (let c=0;c<3;c++) {
-    let ch = state[U + r*3 + c];
+    const idx = U + r*3 + c;
+    let ch = state[idx];
     if (mode==='oll' || mode==='oll-cross') ch = (ch==='Y') ? 'Y' : 'X';
     const x = start + c*(cell+gap), y = start + r*(cell+gap);
     out += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${COLORS[ch]||COLORS.X}" fill-opacity="${ch==='X'?'0.35':'1'}" stroke="${ch==='W'?'#94a3b8':'none'}" stroke-width="0.8"/>`;
+    if (hlSet && hlSet.has(idx)) {
+      out += `<rect x="${x+0.8}" y="${y+0.8}" width="${cell-1.6}" height="${cell-1.6}" rx="3" fill="none" stroke="#0f172a" stroke-width="3.2"/>`;
+      out += `<rect x="${x+0.8}" y="${y+0.8}" width="${cell-1.6}" height="${cell-1.6}" rx="3" fill="none" stroke="${hlCol}" stroke-width="1.9"/>`;
+    }
   }
   const bars = [
     { idx:B+2, x:start+0*(cell+gap), y:8, w:cell, h:7 },
@@ -2505,13 +2535,14 @@ function renderTopSVG(state, opts = {}) {
   const isEdgeBar = i => [B+1,F+1,L+1,R+1].includes(i);
   for (const b of bars) {
     const ch = state[b.idx];
+    const isHl = hlSet && hlSet.has(b.idx);
     if (mode==='oll' || mode==='oll-cross') {
       if (mode==='oll-cross' && !isEdgeBar(b.idx)) continue;
       if (ch !== 'Y') continue;
-      out += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2.5" fill="${COLORS.Y}" stroke="#854d0e" stroke-width="0.8"/>`;
+      out += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2.5" fill="${COLORS.Y}" stroke="${isHl?hlCol:'#854d0e'}" stroke-width="${isHl?1.9:0.8}"/>`;
     } else {
       if (ch === 'X') continue;
-      out += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="${COLORS[ch]}" stroke="${ch==='W'?'#334155':'rgba(0,0,0,0.25)'}" stroke-width="${ch==='W'?1.4:0.6}"/>`;
+      out += `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="${COLORS[ch]}" stroke="${isHl?hlCol:(ch==='W'?'#334155':'rgba(0,0,0,0.25)')}" stroke-width="${isHl?1.9:(ch==='W'?1.4:0.6)}"/>`;
     }
   }
   if (opts.arrows) {
@@ -3046,7 +3077,19 @@ function renderCrossDemo() {
   const s = makeCrossDemoState();
   const matched = countMatchedSides(s);
   const nextArrow = matched >= 2 ? null : 'D';
-  mountCube3D(document.getElementById('cross-demo-3d'), s, { size:174, nextMove:nextArrow });
+  const crossOutline = new Set();
+  const crossPairs = [[F+4,F+7,D+1],[R+4,R+7,D+5],[B+4,B+7,D+7],[L+4,L+7,D+3]];
+  if (matched > 0) {
+    for (const [ctr, side, bot] of crossPairs) {
+      if (s[side] === s[ctr]) { crossOutline.add(ctr); crossOutline.add(side); crossOutline.add(bot); }
+    }
+  } else {
+    for (const [, side, bot] of crossPairs) { crossOutline.add(side); crossOutline.add(bot); }
+  }
+  mountCube3D(document.getElementById('cross-demo-3d'), s, {
+    size:174, nextMove:nextArrow,
+    outline:crossOutline, outlineColor:matched > 0 ? '#4ade80' : '#67e8f9'
+  });
   document.getElementById('cross-demo-svg').innerHTML = drawBottomXraySVG(s, { size:156, showMatch:true });
 
   const st = document.getElementById('cross-status');
@@ -3201,7 +3244,8 @@ renderCrossDemo();
           const code = cfg.stickers[k] || 'X';
           const q = inset([pt(ix,iy,3), pt(ix+1,iy,3), pt(ix+1,iy+1,3), pt(ix,iy+1,3)]);
           const hl = cfg.hi && cfg.hi[k];
-          s += `<polygon points="${poly(q)}" fill="${COL[code]}" stroke="${hl ? hl : '#1e293b'}" stroke-width="${hl ? 2.1 : 0.7}" opacity="${code==='X'?0.65:1}"/>`;
+          s += `<polygon points="${poly(q)}" fill="${COL[code]}" stroke="${hl ? '#0f172a' : '#1e293b'}" stroke-width="${hl ? 3.2 : 0.7}" opacity="${code==='X'?0.65:1}"/>`;
+          if (hl) s += `<polygon points="${poly(q)}" fill="none" stroke="${hl}" stroke-width="1.9"/>`;
         }
       }
       // Front face (F: y=3)
@@ -3211,7 +3255,8 @@ renderCrossDemo();
           const code = cfg.stickers[k] || 'X2';
           const q = inset([pt(ix,3,iz+1), pt(ix+1,3,iz+1), pt(ix+1,3,iz), pt(ix,3,iz)]);
           const hl = cfg.hi && cfg.hi[k];
-          s += `<polygon points="${poly(q)}" fill="${COL[code]}" stroke="${hl ? hl : '#1e293b'}" stroke-width="${hl ? 2.1 : 0.7}" opacity="${code==='X2'?0.68:1}"/>`;
+          s += `<polygon points="${poly(q)}" fill="${COL[code]}" stroke="${hl ? '#0f172a' : '#1e293b'}" stroke-width="${hl ? 3.2 : 0.7}" opacity="${code==='X2'?0.68:1}"/>`;
+          if (hl) s += `<polygon points="${poly(q)}" fill="none" stroke="${hl}" stroke-width="1.9"/>`;
         }
       }
       // Right face (R: x=3)
@@ -3221,7 +3266,8 @@ renderCrossDemo();
           const code = cfg.stickers[k] || 'X2';
           const q = inset([pt(3,iy+1,iz+1), pt(3,iy,iz+1), pt(3,iy,iz), pt(3,iy+1,iz)]);
           const hl = cfg.hi && cfg.hi[k];
-          s += `<polygon points="${poly(q)}" fill="${COL[code]}" stroke="${hl ? hl : '#1e293b'}" stroke-width="${hl ? 2.1 : 0.7}" opacity="${code==='X2'?0.58:1}"/>`;
+          s += `<polygon points="${poly(q)}" fill="${COL[code]}" stroke="${hl ? '#0f172a' : '#1e293b'}" stroke-width="${hl ? 3.2 : 0.7}" opacity="${code==='X2'?0.58:1}"/>`;
+          if (hl) s += `<polygon points="${poly(q)}" fill="none" stroke="${hl}" stroke-width="1.9"/>`;
         }
       }
       return s;
@@ -3338,7 +3384,7 @@ renderCrossDemo();
         R00:'G', R10:'G', R20:'G', R01:'G', R11:'G', R21:'G'
       };
       const conceptSvg3 = `<svg class="sg-svg" viewBox="0 0 264 176" role="img" aria-label="Hoàn thành cả 4 khe là xong trọn 2 tầng dưới">
-        ${buildIsoCube({ stickers: sDoneF2L })}
+        ${buildIsoCube({ stickers: sDoneF2L, hi: { F00:'#4ade80', F10:'#4ade80', F20:'#4ade80', F01:'#4ade80', F11:'#4ade80', F21:'#4ade80', R00:'#4ade80', R10:'#4ade80', R20:'#4ade80', R01:'#4ade80', R11:'#4ade80', R21:'#4ade80' } })}
         <!-- Crisp green separator line above the 2 solved bottom layers -->
         <polyline points="${poly([pt(0,3,2), pt(3,3,2), pt(3,0,2)])}" fill="none" stroke="#16a34a" stroke-width="2.6"/>
         <!-- Left bracket: 2 bottom layers solved -->
@@ -3912,7 +3958,7 @@ renderCrossDemo();
         <div class="sg-card sg-good">
           <span class="sg-badge">✅ Cách đúng: Xếp từng tầng từ dưới lên</span>
           <svg class="sg-svg" viewBox="0 0 264 166" role="img" aria-label="Giải theo 3 tầng từ tầng Đáy lên tầng Giữa rồi tầng Trên">
-            ${buildIsoCube({ stickers: sLayersOk })}
+            ${buildIsoCube({ stickers: sLayersOk, hi: { F00:'#4ade80', F10:'#4ade80', F20:'#4ade80', F01:'#4ade80', F11:'#4ade80', F21:'#4ade80', R00:'#4ade80', R10:'#4ade80', R20:'#4ade80', R01:'#4ade80', R11:'#4ade80', R21:'#4ade80' } })}
             <polyline points="${poly([pt(0,3,2), pt(3,3,2), pt(3,0,2)])}" fill="none" stroke="#16a34a" stroke-width="2.3"/>
             <polyline points="${poly([pt(0,3,1), pt(3,3,1), pt(3,0,1)])}" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3 2"/>
             <text x="64" y="61" text-anchor="end" font-size="8.6" font-weight="900" fill="#64748b">3. Tầng Trên</text>
@@ -3935,7 +3981,7 @@ renderCrossDemo();
         <div class="sg-card">
           <span class="sg-badge">1. Tư thế cầm chuẩn trên khối mẫu</span>
           <svg class="sg-svg" viewBox="0 0 264 166" role="img" aria-label="Tư thế cầm chuẩn: Vàng ở Trên, Trắng ở Đáy, Đỏ ở Trước, Xanh lá bên Phải">
-            ${buildIsoCube({ stickers: { U11:'Y', F11:'R', R11:'G' } })}
+            ${buildIsoCube({ stickers: { U11:'Y', F11:'R', R11:'G' }, hi: { U11:'#facc15', F11:'#fca5a5', R11:'#86efac' } })}
             <rect x="92" y="4" width="60" height="18" rx="5" fill="#facc15" stroke="#a16207" stroke-width="1.1"/>
             <text x="122" y="16" text-anchor="middle" font-size="8.4" font-weight="900" fill="#422006">Vàng · Trên</text>
             <rect x="4" y="78" width="64" height="20" rx="5" fill="#dc2626"/>
@@ -4625,13 +4671,68 @@ renderCrossDemo();
 // ============================================================
 // 5. REUSABLE SIMULATOR WITH LIVE 3D ARROWS & PLAIN VIETNAMESE
 // ============================================================
+function computeFocusInit(start, tokens, item, prefix) {
+  if (item.highlight || item.noFocus) return null;
+  if (item.focus) return new Set(item.focus);
+  if (!tokens || !tokens.length) return null;
+  const end = start.slice();
+  const perm = Array.from({ length:54 }, (_,i) => i);
+  tokens.forEach(t => { applyMove(end, t); applyMove(perm, t); });
+  const solved = solvedCube();
+  if (start.every((ch, i) => ch === solved[i])) return null;
+
+  const topEdges = [[U+7,F+1],[U+5,R+1],[U+1,B+1],[U+3,L+1]];
+  const topCorners = [[U+8,F+2,R+0],[U+6,F+0,L+2],[U+2,R+2,B+0],[U+0,L+0,B+2]];
+  const cubieStickers = [
+    ...topEdges,
+    [D+1,F+7],[D+5,R+7],[D+7,B+7],[D+3,L+7],
+    [F+5,R+3],[F+3,L+5],[B+3,R+5],[B+5,L+3],
+    ...topCorners,
+    [D+2,F+8,R+6],[D+0,F+6,L+8],[D+8,R+8,B+6],[D+6,L+6,B+8]
+  ];
+
+  const out = new Set();
+  const mode = item.topMode || item.mode || '';
+  if (mode === 'oll-cross' || prefix === 'oll1') {
+    topEdges.forEach(c => { if (start[c[0]] !== 'Y') c.forEach(i => out.add(i)); });
+    return out.size ? out : null;
+  }
+  if (mode === 'oll' || prefix === 'oll2') {
+    topCorners.forEach(c => { if (start[c[0]] !== 'Y') c.forEach(i => out.add(i)); });
+    return out.size ? out : null;
+  }
+  if (prefix === 'pll1') {
+    topCorners.forEach(c => { if (c.some(i => perm[i] !== i || start[i] !== end[i])) c.forEach(i => out.add(i)); });
+    return out.size ? out : null;
+  }
+  if (prefix === 'pll2') {
+    topEdges.forEach(c => { if (c.some(i => perm[i] !== i || start[i] !== end[i])) c.forEach(i => out.add(i)); });
+    return out.size ? out : null;
+  }
+  for (const c of cubieStickers) {
+    const colored = c.some(i => start[i] !== 'X');
+    const changed = c.some(i => perm[i] !== i || start[i] !== end[i]);
+    if (colored && changed) c.forEach(i => out.add(i));
+  }
+  return out.size ? out : null;
+}
+
+function trackFocusAt(initSet, tokens, n) {
+  if (!initSet || !initSet.size) return null;
+  const perm = Array.from({ length:54 }, (_,i) => i);
+  for (let i = 0; i < n; i++) applyMove(perm, tokens[i]);
+  const cur = new Set();
+  for (let k = 0; k < 54; k++) if (initSet.has(perm[k])) cur.add(k);
+  return cur;
+}
+
 function createSim(prefix, opts = {}) {
   const get = key => document.getElementById(opts.ids?.[key] || prefix + '-' + key);
   const el3d = get('3d'), elTop = get('top'), now = get('now'), strip = get('toks');
   const first = get('s'), prev = get('p'), play = get('play'), next = get('n'), end = get('e');
   const title = get('title'), count = get('cnt'), grip = get('grip');
   const size = opts.size || 174;
-  let item, tokens, start, pills, step = 0, playing = false, timer;
+  let item, tokens, start, pills, step = 0, playing = false, timer, focusInit = null;
 
   function stateAt(n) {
     const state = start.slice();
@@ -4653,7 +4754,10 @@ function createSim(prefix, opts = {}) {
     const target = step + dir;
     if (target < 0 || target > tokens.length) return;
     const tok = dir > 0 ? tokens[step] : invertMoveTok(tokens[target]);
-    animateIsoMove(el3d, stateAt(step), tok, { size, highlight:item.highlight }, () => {
+    const outline = trackFocusAt(focusInit, tokens, step);
+    animateIsoMove(el3d, stateAt(step), tok, {
+      size, highlight:item.highlight, outline, outlineColor:'#67e8f9'
+    }, () => {
       step = target;
       draw();
       if (!playing) return;
@@ -4671,10 +4775,14 @@ function createSim(prefix, opts = {}) {
   function draw() {
     const state = stateAt(step);
     const tok = tokens[step];
-    mountCube3D(el3d, state, { size, nextMove:tok, highlight:item.highlight });
+    const done = !tok && tokens.length > 0;
+    const outline = trackFocusAt(focusInit, tokens, step);
+    const outlineColor = done ? '#4ade80' : '#67e8f9';
+    mountCube3D(el3d, state, { size, nextMove:tok, highlight:item.highlight, outline, outlineColor });
     if (elTop) elTop.innerHTML = renderTopSVG(state, {
       size:opts.topSize || 116, mode:item.topMode || item.mode || 'full',
-      arrows:step === 0 ? item.arrows : null, aid:prefix
+      arrows:step === 0 ? item.arrows : null, aid:prefix,
+      outline, outlineColor:done ? '#16a34a' : '#0284c7'
     });
     opts.drawSide?.(state, item, step);
     pills.forEach((pill,i) => {
@@ -4690,10 +4798,13 @@ function createSim(prefix, opts = {}) {
     next.disabled = !tok && !opts.mini;
     next.textContent = !tok && opts.mini ? '↻ Xem lại' : 'Động tác tiếp ▶';
     const note = (item.steps || item.explain)?.[step];
+    const hlLegend = outline
+      ? `<div class="hl-key ${done?'done':''}"><span class="hl-dot"></span>${done ? 'Viền xanh lá = Đã đạt mục tiêu ✓' : 'Viền xanh ngọc = Viên mục tiêu đang theo dõi'}</div>`
+      : '';
     now.classList.toggle('finished', !tok);
     now.innerHTML = tok
-      ? `<span class="now-badge">Động tác ${step+1}/${tokens.length}</span><strong>${MOVE_VI[tok].full}</strong>${note ? `<div class="now-note">${note}</div>` : ''}`
-      : `<span class="now-badge">XONG ✓</span><span>${note || item.doneMsg || 'Hoàn thành!'}</span>`;
+      ? `<span class="now-badge">Động tác ${step+1}/${tokens.length}</span><strong>${MOVE_VI[tok].full}</strong>${note ? `<div class="now-note">${note}</div>` : ''}${hlLegend}`
+      : `<span class="now-badge">XONG ✓</span><span>${note || item.doneMsg || 'Hoàn thành!'}</span>${hlLegend}`;
   }
 
   function load(it, alt = false) {
@@ -4703,6 +4814,7 @@ function createSim(prefix, opts = {}) {
     const chunks = alt ? it.altChunks : it.chunks;
     tokens = it.moves || parseAlg(alg);
     start = it.makeStart ? it.makeStart() : it.start || stateBeforeAlg(alg, opts.getBase?.(it));
+    focusInit = computeFocusInit(start, tokens, it, prefix);
     step = 0;
     if (title) title.innerHTML = (it.simTitle || it.title || it.name) + codeName(it);
     if (grip) grip.innerHTML = `<strong>Cầm lúc đầu</strong> · ${alt && it.altCue ? it.altCue : it.cue}`;
