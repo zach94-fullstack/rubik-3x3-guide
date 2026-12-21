@@ -1228,6 +1228,19 @@
   [data-track-mode="lbl"] .card .move-strip { margin-top: 9px; }
   .piece-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .piece-intro .card { display: flex; align-items: center; justify-content: center; gap: 12px; line-height: 1.4; }
+  .lbl-guide-card { display: flex; flex-direction: column; gap: 10px; }
+  .lbl-guide-card h3 { margin: 0; font-size: 18px; color: var(--foreground); }
+  .lbl-guide-card p { margin: 0; }
+  .lbl-steps { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .lbl-steps li { padding-left: 2px; }
+  .lbl-rhythm-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  .lbl-rhythm-step { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px; border-radius: 9px; background: var(--card); border: 1px solid var(--border); min-width: 106px; }
+  .lbl-rhythm-step strong { font-size: 16px; color: var(--info-fg); }
+  .lbl-rhythm-step span { font-size: 14px; color: var(--muted-foreground); font-weight: 650; }
+  .lbl-visual-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .lbl-visual-strip .sg-svg { max-width: 340px; }
+  .lbl-visual-strip .sg-cap { font-size: 15px; line-height: 1.48; }
+  @media (max-width: 820px) { .lbl-visual-strip { grid-template-columns: 1fr; } }
   .front-choice { display: grid; gap: 10px; }
   .front-choice .cbtn[aria-pressed="true"] { outline: 2px solid var(--foreground); outline-offset: 2px; }
   .front-choice .cbtn[aria-pressed="true"]::before { content:'✓'; }
@@ -2911,7 +2924,7 @@ class Cube3DCanvas {
     this.state = stateBefore.slice();
     this.opts = opts || {};
     const canRAF = typeof requestAnimationFrame === 'function' && typeof performance !== 'undefined' && !!this.ctx;
-    if (reducedMotion.matches || !canRAF || !getMoveAnimSpec(moveTok)) {
+    if (!canRAF || !getMoveAnimSpec(moveTok)) {
       if (onDone) onDone();
       return;
     }
@@ -2920,7 +2933,7 @@ class Cube3DCanvas {
     const startT = performance.now();
     this.anim = { tok: moveTok, progress: 0 };
     const tick = now => {
-      const raw = reducedMotion.matches ? 1 : frameProgress(now, startT, dur);
+      const raw = frameProgress(now, startT, dur);
       // Smooth physical ease-in-out cubic
       const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
       this.anim = { tok: moveTok, progress: eased };
@@ -5756,6 +5769,8 @@ function createSim(prefix, opts = {}) {
     if (target < 0 || target > tokens.length) return;
     const tok = dir > 0 ? tokens[step] : invertMoveTok(tokens[target]);
     const outline = trackFocusAt(focusInit, tokens, step);
+    const camYaw = item.stepYaws?.[dir > 0 ? step : target];
+    if (camYaw !== undefined) getCube3D(el3d, size).glideCamera(camYaw, item.pitch);
     animateIsoMove(el3d, stateAt(step), tok, {
       size, highlight:item.highlight, outline, outlineColor:'#67e8f9'
     }, () => {
@@ -6452,84 +6467,207 @@ function beginnerCases() {
   const crossCase = (title, cue, start, doneMsg) => ({
     title, cue, start, doneMsg, alg:YELLOW_CROSS, chunks:[1,4,1], mode:'oll-cross'
   });
-  const whiteCorner = (face, count) => ({
-    title:`Trắng hướng ${face} · ${count} nhịp`,
-    cue:`Đặt góc ở Trên–Trước–Phải. Giữ nguyên khối, làm đủ ${count} nhịp.`,
-    alg:basicBeats(count), chunks:Array(count).fill(4), focus:[U+8,F+2,R],
-    start:stateBeforeAlg(basicBeats(count), firstLayer),
-    steps:Array.from({length:count * 4}, (_, i) => `Nhịp ${Math.floor(i/4)+1}/${count} · Động tác ${i%4+1}/4`),
-    doneMsg:'Trắng úp xuống, hai màu bên khớp tâm. Tìm góc Trắng tiếp theo!'
-  });
+  const whiteCorner = (face, count) => {
+    const beatNames = ['Lên (Phải ↑)', 'Sang (Trên ←)', 'Xuống (Phải ↓)', 'Về (Trên →)'];
+    return {
+      title:`Trắng hướng ${face} · ${count} nhịp`,
+      cue:`Đặt góc Trắng ngay trên khe Trước–Phải. Giữ nguyên cách cầm, lặp đủ ${count} nhịp "Lên – Sang – Xuống – Về".`,
+      alg:basicBeats(count), chunks:Array(count).fill(4), focus:[U+8,F+2,R],
+      start:stateBeforeAlg(basicBeats(count), firstLayer),
+      steps:Array.from({length:count * 4}, (_, i) => {
+        const beat = Math.floor(i / 4) + 1;
+        const part = i % 4;
+        const extra = part === 3
+          ? (beat === count ? ' Luôn làm nốt bước Về để chuẩn bị cho góc tiếp theo!' : ' Hết 1 nhịp — giữ nguyên khối để làm tiếp nhịp sau!')
+          : '';
+        return `Nhịp ${beat}/${count} · ${beatNames[part]}.${extra}`;
+      }),
+      doneMsg:'Ô Trắng đã úp xuống Đáy, hai màu bên khớp thẳng tâm Trước và tâm Phải. Tìm góc Trắng tiếp theo!'
+    };
+  };
+  const crossSteps = finalMsg => [
+    'Mở mặt Trước sang Phải (Trước ↻) để đưa hàng cạnh Vàng vào vùng xoay.',
+    'Nhịp cơ bản (1/4 · Lên): đẩy mặt Phải lên trên.',
+    'Nhịp cơ bản (2/4 · Sang): gạt tầng Trên sang Trái.',
+    'Nhịp cơ bản (3/4 · Xuống): kéo mặt Phải xuống dưới.',
+    'Nhịp cơ bản (4/4 · Về): gạt tầng Trên trả về Phải.',
+    'Đóng mặt Trước ngược lại (Trước ↺) để trả hai tầng dưới nguyên vẹn!'
+  ].concat([finalMsg]);
   return {
     daisy:[
-      { title:'Nhấc 4 cánh từ Đáy', cue:'Mỗi ô Trắng đang úp xuống. Xoay từng mặt bên nửa vòng.',
+      { title:'Nhấc 4 cánh từ Đáy', cue:'Cả 4 cánh Trắng đang úp dưới Đáy. Xoay từng mặt bên nửa vòng (×2) để lật từng cánh lên quanh tâm Vàng.',
         alg:'F2 R2 L2 B2', start:stateBeforeAlg('F2 R2 L2 B2', daisy), doneMsg:petalDone,
-        focus:[D+1,D+5,D+3,D+7], steps:['Cánh 1 · Trước', 'Cánh 2 · Phải', 'Cánh 3 · Trái', 'Cánh 4 · Sau'] },
-      { title:'Cạnh nằm ở tầng Giữa', cue:'Trắng nhìn về bạn, bên Trên–Phải còn trống. Đẩy mặt Phải lên.',
-        alg:'R', start:stateBeforeAlg('R', daisy), focus:[F+5,R+3], doneMsg:petalDone },
+        focus:[D+1,D+5,D+3,D+7], stepYaws:[38, 48, -42, 138],
+        steps:[
+          'Cánh 1 (mặt Trước): xoay mặt Trước nửa vòng (×2) để đưa ô Trắng từ Đáy lên đỉnh.',
+          'Cánh 2 (mặt Phải): xoay mặt Phải nửa vòng (×2) để nhấc cánh thứ hai lên.',
+          'Cánh 3 (mặt Trái): khối tự quay góc nhìn sang Trái — xoay mặt Trái nửa vòng (×2).',
+          'Cánh 4 (mặt Sau): khối tự quay ra Sau — xoay mặt Sau nửa vòng (×2) là đủ 4 cánh!'
+        ] },
+      { title:'Cạnh nằm ở tầng Giữa', cue:'Ô Trắng ở tầng Giữa nhìn về bạn, vị trí Trên–Phải đang trống. Chỉ cần đẩy mặt Phải lên 1 nấc!',
+        alg:'R', start:stateBeforeAlg('R', daisy), focus:[F+5,R+3],
+        steps:['Kiểm tra trên đỉnh bên Phải chưa có cánh Trắng chắn đường, rồi đẩy mặt Phải lên 1 nấc là xong!'],
+        doneMsg:petalDone },
       ...[true, false].map(upper => {
         const alg = upper ? "F U' R" : "F' U' R";
         return { title:upper ? 'Trắng nằm ngang ở Trên' : 'Trắng nằm ngang ở Đáy',
-          cue:'Đưa cạnh ra tầng Giữa, dọn chỗ trống bên Phải rồi nhấc lên.',
+          cue:'Ô Trắng bị quay ngang nên không nhấc thẳng được. Xoay mặt Trước đưa nó ra tầng Giữa, gạt tầng Trên dọn chỗ trống bên Phải, rồi đẩy mặt Phải lên.',
           alg, start:stateBeforeAlg(alg, daisy), focus:upper ? [F+1,U+7] : [F+7,D+1],
-          steps:['Đưa ô Trắng ra giữa bên Phải.', 'Dời cánh cũ để chừa chỗ bên Phải.', 'Đẩy cạnh Trắng lên chỗ trống.'],
+          steps:[
+            'Bước 1: Xoay mặt Trước 1 nấc để đưa viên cạnh Trắng ra tầng Giữa bên Phải.',
+            'Bước 2: Gạt tầng Trên sang Phải để dời cánh Trắng cũ sang chỗ khác, chừa ô trống ngay bên Phải.',
+            'Bước 3: Đẩy mặt Phải lên 1 nấc — cánh Trắng mới khớp ngay vào chỗ trống!'
+          ],
           doneMsg:petalDone };
       })
     ],
     petals:[{
-      title:'Hạ 4 cánh · Khớp màu rồi mới hạ', alg:drop, chunks:[2,2,2,2], start:daisy,
-      cue:'Vàng ở Trên, Đỏ trước mặt. Nhìn màu bên của từng cánh Trắng.',
+      title:'Hạ lần lượt 4 cánh · Khớp màu tâm rồi mới xoay ×2', alg:drop, chunks:[2,2,2,2], start:daisy,
+      cue:'Giữ tâm Vàng ở Trên, Đỏ trước mặt. Với từng cánh Trắng: gạt tầng Trên cho màu bên trùng tâm, rồi xoay mặt đó nửa vòng (×2) xuống Đáy.',
+      stepYaws:[38, 38, 48, 48, -42, -42, 138, 138],
       steps:[
-        'Đưa cánh Trắng–Đỏ ra Trước.', 'Đỏ đã trùng tâm Đỏ. Hạ cánh đầu tiên!',
-        'Đưa cánh Trắng–Xanh lá sang Phải.', 'Đã trùng tâm Xanh lá. Hạ cánh thứ hai.',
-        'Đưa cánh Trắng–Xanh dương sang Trái.', 'Đã trùng tâm Xanh dương. Hạ cánh thứ ba.',
-        'Đưa cánh Trắng–Cam ra Sau.', 'Đã trùng tâm Cam. Hạ cánh cuối.'
+        'Cánh 1: Gạt tầng Trên đưa cánh Trắng–Đỏ ra mặt Trước để Đỏ thẳng hàng tâm Đỏ.',
+        'Đỏ đã trùng tâm Đỏ! Xoay mặt Trước nửa vòng (×2) thả cánh 1 úp xuống Đáy.',
+        'Cánh 2: Gạt tầng Trên đưa cánh Trắng–Xanh lá sang mặt Phải để trùng tâm Xanh lá.',
+        'Xanh lá đã trùng tâm! Xoay mặt Phải nửa vòng (×2) thả cánh 2 xuống Đáy.',
+        'Cánh 3: Gạt tầng Trên đưa cánh Trắng–Xanh dương sang mặt Trái (góc nhìn tự xoay sang Trái).',
+        'Xanh dương đã trùng tâm! Xoay mặt Trái nửa vòng (×2) thả cánh 3 xuống Đáy.',
+        'Cánh 4: Gạt tầng Trên đưa cánh Trắng–Cam ra mặt Sau (góc nhìn tự xoay ra Sau).',
+        'Cam đã trùng tâm! Xoay mặt Sau nửa vòng (×2) thả cánh cuối xuống Đáy.'
       ],
-      focus:[U+1,U+3,U+5,U+7], doneMsg:'Dấu cộng Trắng ở Đáy và 4 màu bên khớp tâm!'
+      focus:[U+1,U+3,U+5,U+7], doneMsg:'Xong Bước 2! Dấu cộng Trắng ở Đáy đã hoàn chỉnh và cả 4 màu bên đều khớp thẳng tâm!'
     }],
     white:[
       whiteCorner('Phải', 1), whiteCorner('Trước', 5), whiteCorner('Trên', 3),
-      { title:'Góc Trắng kẹt ở Đáy', cue:'Cầm góc sai ở Dưới–Trước–Phải. Làm 1 nhịp để đưa góc lên.',
+      { title:'Góc Trắng kẹt ở Đáy', cue:'Viên góc Trắng đang nằm ở hàng Đáy nhưng sai chỗ hoặc lật ngang. Cầm góc sai ở Dưới–Trước–Phải và làm đúng 1 nhịp để nhấc nó lên tầng Trên.',
         alg:BASIC, start:stateBeforeAlg(BASIC, whitePlus), focus:[D+2,F+8,R+6], yaw:38, pitch:-25,
-        doneMsg:'Góc đã lên Trên. Đưa góc tới đúng nhà rồi nhìn xem Trắng hướng nào.' }
+        steps:[
+          'Nhịp nhấc góc (1/4 · Lên): đẩy mặt Phải lên để kéo góc đang kẹt ở Đáy lên tầng Trên.',
+          'Nhịp nhấc góc (2/4 · Sang): gạt tầng Trên sang Trái để giữ góc ở lại tầng Trên.',
+          'Nhịp nhấc góc (3/4 · Xuống): kéo mặt Phải xuống trả lại dấu cộng Trắng ở Đáy.',
+          'Nhịp nhấc góc (4/4 · Về): gạt tầng Trên về Phải cho gọn.'
+        ],
+        doneMsg:'Góc đã lên tầng Trên an toàn! Giờ đưa góc về đúng trên khe màu của nó rồi lặp nhịp như 3 ví dụ đầu.' }
     ],
     middle:[
-      { title:'Sang Phải', cue:'Ô trên cạnh trùng màu tâm Phải. Gạt Trên sang Trái trước.',
-        alg:INSERT_RIGHT, chunks:[4,4], start:firstLayer, focus:[U+7,F+1], doneMsg:insertDone },
-      { title:'Sang Trái', cue:'Ô trên cạnh trùng màu tâm Trái. Gạt Trên sang Phải trước.',
+      { title:'Đi Sang Phải (8 động tác)', cue:'Màu mặt Trước của cạnh đã trùng tâm Trước (chữ T ngược), ô màu trên đỉnh trùng tâm bên PHẢI → Đẩy tránh sang Trái trước rồi ghép cặp vào khe Trước–Phải.',
+        alg:INSERT_RIGHT, chunks:[4,4], start:firstLayer, focus:[U+7,F+1],
+        steps:[
+          'Nửa 1 (1/4): Gạt tầng Trên sang TRÁI — đẩy viên cạnh tránh xa hướng Phải nó sắp vào.',
+          'Nửa 1 (2/4): Đẩy mặt Phải lên để mở khe Trước–Phải (góc Trắng dưới đáy tạm đi lên).',
+          'Nửa 1 (3/4): Gạt tầng Trên sang Phải.',
+          'Nửa 1 (4/4): Kéo mặt Phải xuống — lúc này góc Trắng và viên cạnh đã đứng sát nhau trên tầng Trên!',
+          'Nửa 2 (1/4): Gạt tầng Trên sang Phải đưa cả cặp về phía mặt Trước.',
+          'Nửa 2 (2/4): Xoay mặt Trước ngược chiều kim đồng hồ (Trước ↺) để mở khe đón cặp.',
+          'Nửa 2 (3/4): Gạt tầng Trên sang Trái đẩy gọn cả cặp (cạnh + góc Trắng) vào đúng vị trí!',
+          'Nửa 2 (4/4): Đóng mặt Trước theo chiều kim đồng hồ (Trước ↻) — cả góc Trắng và cạnh giữa đều vào khe!'
+        ],
+        doneMsg:insertDone },
+      { title:'Đi Sang Trái (8 động tác)', cue:'Màu mặt Trước của cạnh đã trùng tâm Trước (chữ T ngược), ô màu trên đỉnh trùng tâm bên TRÁI → Đẩy tránh sang Phải trước rồi ghép cặp vào khe Trước–Trái.',
         alg:INSERT_LEFT, chunks:[4,4], start:stateBeforeAlg(INSERT_LEFT, dot), focus:[U+7,F+1],
-        yaw:-38, doneMsg:insertDone },
-      { title:'Cạnh kẹt hoặc bị lật', cue:'Đặt khe sai ở Trước–Phải, đưa một cạnh có Vàng ra Trên–Trước.',
+        yaw:-38,
+        steps:[
+          'Nửa 1 (1/4): Gạt tầng Trên sang PHẢI — đẩy viên cạnh tránh xa hướng Trái nó sắp vào.',
+          'Nửa 1 (2/4): Đẩy mặt Trái lên để mở khe Trước–Trái (góc Trắng dưới đáy tạm đi lên).',
+          'Nửa 1 (3/4): Gạt tầng Trên sang Trái.',
+          'Nửa 1 (4/4): Kéo mặt Trái xuống — góc Trắng và viên cạnh đã ghép cặp ở tầng Trên!',
+          'Nửa 2 (1/4): Gạt tầng Trên sang Trái đưa cả cặp về phía mặt Trước.',
+          'Nửa 2 (2/4): Xoay mặt Trước theo chiều kim đồng hồ (Trước ↻) để mở khe đón cặp.',
+          'Nửa 2 (3/4): Gạt tầng Trên sang Phải đưa cả cặp vào đúng vị trí!',
+          'Nửa 2 (4/4): Đóng mặt Trước ngược chiều kim đồng hồ (Trước ↺) — tầng 1 và tầng 2 khớp hoàn hảo!'
+        ],
+        doneMsg:insertDone },
+      { title:'Cạnh bị kẹt hoặc lật ngược ở tầng Giữa', cue:'Trên đỉnh chỉ toàn cạnh Vàng nhưng tầng Giữa còn khe sai. Đặt khe sai ở Trước–Phải, đưa đại 1 cạnh có Vàng ra Trên–Trước rồi làm y hệt bài "Đi Sang Phải" để đẩy viên kẹt lên tầng Trên.',
         alg:INSERT_RIGHT, chunks:[4,4], start:stateBeforeAlg(INSERT_RIGHT + ' U2', firstLayer),
-        focus:[F+5,R+3], doneMsg:'Cạnh kẹt đã lên Trên. Gạt Trên khớp tâm rồi chèn lại như bình thường.' }
+        focus:[F+5,R+3],
+        steps:[
+          'Làm nửa 1 (1/4): Gạt tầng Trên sang Trái — dùng cạnh Vàng thay thế để đá viên kẹt ra.',
+          'Làm nửa 1 (2/4): Đẩy mặt Phải lên — viên cạnh bị kẹt bắt đầu được nhấc lên tầng Trên.',
+          'Làm nửa 1 (3/4): Gạt tầng Trên sang Phải.',
+          'Làm nửa 1 (4/4): Kéo mặt Phải xuống.',
+          'Làm nửa 2 (1/4): Gạt tầng Trên sang Phải.',
+          'Làm nửa 2 (2/4): Xoay mặt Trước ngược chiều kim đồng hồ (Trước ↺).',
+          'Làm nửa 2 (3/4): Gạt tầng Trên sang Trái để trả lại góc Trắng về đúng đáy.',
+          'Làm nửa 2 (4/4): Đóng mặt Trước (Trước ↻) — tầng 1 nguyên vẹn và viên bị kẹt đã thoát lên đỉnh!'
+        ],
+        doneMsg:'Viên cạnh bị kẹt đã lên tầng Trên! Giờ gạt tầng Trên tạo chữ T ngược rồi chèn lại như ví dụ 1 hoặc 2.' }
     ],
     cross:[
-      crossCase('Chấm', 'Chưa có cạnh Vàng ngửa lên. Cầm mặt bên nào trước cũng được.', dot,
-        'Được góc vuông ở 3 giờ và 6 giờ. Gạt Trên nửa vòng để đặt ở 9 giờ và 12 giờ.'),
-      crossCase('Góc vuông · 9 giờ và 12 giờ', 'Hai cạnh Vàng ở Trái và Sau. Giữ nguyên cách cầm.', elbow,
-        'Hai cạnh Vàng tạo thanh ngang. Giữ thanh nằm ngang và làm thêm một lần.'),
-      crossCase('Thanh ngang', 'Hai cạnh Vàng ở Trái và Phải. Nếu thanh dọc, gạt Trên một nấc.', line,
-        'Đủ 4 cạnh Vàng trên đỉnh. Chưa cần các màu bên trùng tâm!')
+      { ...crossCase('Chặng 1 · Dấu chấm (0 cạnh Vàng)', 'Chỉ có tâm Vàng ở giữa, chưa có cạnh nào ngửa Vàng. Cầm mặt bên nào ở Trước cũng được, làm công thức 1 lần.', dot,
+        'Đã lên hình Góc vuông (ở 3 giờ và 6 giờ)! Gạt tầng Trên nửa vòng (×2) để quay góc vuông về 9 giờ & 12 giờ rồi làm tiếp Chặng 2.'),
+        steps:crossSteps('Được hình Góc vuông! Nhớ gạt tầng Trên đưa 2 cạnh Vàng về 9 giờ (Trái) & 12 giờ (Sau) rồi làm tiếp.') },
+      { ...crossCase('Chặng 2 · Góc vuông (đặt đúng 9 giờ & 12 giờ)', 'Gạt tầng Trên cho 2 cạnh Vàng nằm ở bên TRÁI (9 giờ) và phía SAU (12 giờ). Giữ nguyên khối rồi làm công thức 1 lần.', elbow,
+        'Tuyệt! Góc vuông đã biến thành Thanh ngang (Trái–Phải). Giữ nguyên thanh nằm ngang và làm thêm 1 lần nữa ở Chặng 3!'),
+        steps:crossSteps('Góc vuông đã thành Thanh ngang! Giữ thanh nằm ngang (Trái–Phải) rồi lặp thêm 1 lần là xong dấu cộng.') },
+      { ...crossCase('Chặng 3 · Thanh ngang (Trái–Phải)', 'Đặt 2 cạnh Vàng nằm NGANG từ Trái sang Phải (nếu thanh đang đứng dọc Trước–Sau thì gạt tầng Trên 1 nấc trước). Làm công thức 1 lần.', line,
+        'Chúc mừng! Cả 4 cạnh Vàng đã ngửa lên tạo thành Dấu cộng Vàng. Chưa cần màu bên trùng tâm — sang Bước 6!'),
+        steps:crossSteps('Đủ 4 cạnh Vàng tạo thành Dấu cộng hoàn chỉnh, hai tầng dưới vẫn nguyên vẹn!') }
     ],
     align:[
-      { title:'Khớp 2 cạnh kề nhau', cue:'Cầm 2 cạnh khớp ở Sau và Phải. Sau 7 động tác, gạt Trên sang Trái thêm 1 nấc.',
+      { title:'Khớp 2 cạnh kề nhau (Sune + gạt Trên)', cue:'Xoay cả khối cho 2 cạnh đã khớp tâm nằm ở Sau và Phải (2 cạnh sai nằm ở Trước và Trái). Làm 7 động tác Sune rồi gạt Trên sang Trái 1 nấc cuối.',
         alg:SUNE + ' U', chunks:[4,3,1], start:yellowPlus, noFocus:true,
-        steps:{7:'Đừng quên gạt Trên sang Trái lần cuối để khớp cả 4 tâm.'},
-        doneMsg:'Cả 4 cạnh Vàng đã khớp tâm bên. Chuyển sang 6B.' },
-      { title:'Khớp 2 cạnh đối diện', cue:'Trong hình, cạnh Trước và Sau khớp. Làm Sune một lần từ bên bất kỳ.',
+        steps:[
+          'Sune (1/7): Đẩy mặt Phải lên — nhấc cặp góc–cạnh trước–phải lên.',
+          'Sune (2/7): Gạt tầng Trên sang Trái — đẩy cặp đó ra xa.',
+          'Sune (3/7): Kéo mặt Phải xuống.',
+          'Sune (4/7): Gạt tầng Trên sang Trái thêm 1 nấc nữa — đẩy cặp sang hẳn phía sau.',
+          'Sune (5/7): Đẩy mặt Phải lên để chuẩn bị đón cặp về.',
+          'Sune (6/7): Xoay tầng Trên nửa vòng (×2) — kéo cặp quay vòng về đúng mặt Phải!',
+          'Sune (7/7): Kéo mặt Phải xuống trả hai tầng dưới nguyên vẹn.',
+          'Chốt bước 6A: Gạt tầng Trên sang Trái 1 nấc cuối — cả 4 cạnh Vàng khớp thẳng 4 tâm bên!'
+        ],
+        doneMsg:'Cả 4 cạnh Vàng đã khớp thẳng 4 tâm bên! Chuyển ngay xuống phần 6B bên dưới.' },
+      { title:'Khớp 2 cạnh đối diện (Làm Sune 1 lần trước)', cue:'Hai cạnh khớp nằm đối diện nhau (Trước & Sau, hoặc Trái & Phải). Giữ mặt nào ở Trước cũng được, làm Sune 1 lần để biến thành 2 cạnh kề nhau.',
         alg:SUNE, chunks:[4,3], start:stateBeforeAlg(SUNE + " U' " + SUNE + ' U2', edgesAligned), noFocus:true,
-        doneMsg:'Ở đây Trước và Phải khớp. Xoay cả khối để chúng về Sau và Phải, rồi làm bài 2 cạnh kề.' }
+        steps:[
+          'Sune (1/7): Đẩy mặt Phải lên.',
+          'Sune (2/7): Gạt tầng Trên sang Trái.',
+          'Sune (3/7): Kéo mặt Phải xuống.',
+          'Sune (4/7): Gạt tầng Trên sang Trái thêm 1 nấc.',
+          'Sune (5/7): Đẩy mặt Phải lên.',
+          'Sune (6/7): Xoay tầng Trên nửa vòng (×2).',
+          'Sune (7/7): Kéo mặt Phải xuống.'
+        ],
+        doneMsg:'Bây giờ đã có 2 cạnh KỀ NHAU khớp tâm! Gạt tầng Trên tìm 2 cạnh đó, xoay cả khối đưa chúng ra Sau và Phải, rồi làm bài "Khớp 2 cạnh kề nhau".' }
     ],
     home:[
       ...[1,2].map(count => ({
-        title:`1 góc đúng nhà · ${count} lần`, cue:'Giữ góc đúng ở Trên–Trước–Phải. Kiểm tra 3 góc còn lại sau mỗi lần.',
+        title:`1 góc đúng nhà · làm ${count} lần Niklas`,
+        cue:'Tìm đúng 1 góc có đủ 3 màu khớp 3 tâm quanh nó. Xoay CẢ KHỐI (không gạt tầng Trên) đưa góc đó về Trên–Trước–Phải, rồi làm Niklas.',
         alg:Array(count).fill(NIKLAS).join(' '), chunks:Array(count*2).fill(4),
         start:stateBeforeAlg(Array(count).fill(NIKLAS).join(' '), cornersHome),
-        focus:[U+8,F+2,R], doneMsg:'Cả 4 góc đúng nhà, dù Vàng có thể còn quay ra bên.'
+        focus:[U+8,F+2,R],
+        steps:Array.from({length:count * 8}, (_, i) => {
+          const round = Math.floor(i / 8) + 1;
+          const labels = [
+            'Gạt tầng Trên sang Trái — đưa góc đúng nhà né sang trái tạm thời.',
+            'Đẩy mặt Phải lên.',
+            'Gạt tầng Trên sang Phải — trả góc đúng nhà về phía Phải.',
+            'Đẩy mặt Trái lên.',
+            'Gạt tầng Trên sang Trái — ghép góc về mặt Phải.',
+            'Kéo mặt Phải xuống — trả lại tầng dưới bên Phải.',
+            'Gạt tầng Trên sang Phải — trả góc về mặt Trái.',
+            'Kéo mặt Trái xuống — trả lại tầng dưới bên Trái và giữ nguyên 4 cạnh Vàng!'
+          ];
+          return `Lần ${round}/${count} (${(i % 8) + 1}/8): ${labels[i % 8]}`;
+        }),
+        doneMsg:'Tuyệt vời! Cả 4 góc Vàng đều đã đứng đúng nhà (đủ 3 màu trùng 3 tâm quanh nó). Sang Bước 7 để xoay thẳng mặt Vàng!'
       })),
-      { title:'Chưa có góc đúng nhà', cue:'Làm Niklas một lần từ mặt bên bất kỳ rồi so lại ba màu của từng góc.',
+      { title:'Chưa có góc nào đúng nhà (0 góc)',
+        cue:'Cả 4 góc đều đang nằm sai nhà. Chọn mặt bên bất kỳ làm Trước, làm Niklas 1 lần sẽ tự xuất hiện đúng 1 góc đúng nhà!',
         alg:NIKLAS, chunks:[4,4], start:stateBeforeAlg(NIKLAS + ' U ' + NIKLAS + " U'", cornersHome),
-        noFocus:true, doneMsg:'Góc Sau–Phải đã đúng nhà. Xoay cả khối cho góc đó về Trước–Phải rồi lặp lại.' }
+        noFocus:true,
+        steps:[
+          'Niklas (1/8): Gạt tầng Trên sang Trái.',
+          'Niklas (2/8): Đẩy mặt Phải lên.',
+          'Niklas (3/8): Gạt tầng Trên sang Phải.',
+          'Niklas (4/8): Đẩy mặt Trái lên.',
+          'Niklas (5/8): Gạt tầng Trên sang Trái.',
+          'Niklas (6/8): Kéo mặt Phải xuống.',
+          'Niklas (7/8): Gạt tầng Trên sang Phải.',
+          'Niklas (8/8): Kéo mặt Trái xuống — kiểm tra lại 4 góc, đã có 1 góc đúng nhà!'
+        ],
+        doneMsg:'Đã xuất hiện 1 góc đúng nhà (ở Sau–Phải)! Xoay cả khối đưa góc đó về Trước–Phải rồi làm lại bài "1 góc đúng nhà".' }
     ],
     finish
   };
@@ -6539,50 +6677,50 @@ function beginnerPhases() {
   return [
     { name:'1 · Tầng Trắng', steps:[
       {
-        n:1, short:'Hoa cúc', title:'Làm quen 3 loại viên và xếp Hoa cúc',
-        idea:'Để tâm Vàng ở Trên, tâm Trắng ở Đáy. Tìm 4 viên cạnh có màu Trắng, mỗi viên làm một cánh hoa.',
-        gate:'Tôi thấy nhụy Vàng và 4 cánh Trắng, không đếm các góc.',
-        recovery:'Chưa có tầng nào cần giữ. Tìm cánh vừa rơi và thử nhấc lên lại.'
+        n:1, short:'Hoa cúc', title:'Làm quen 3 loại viên & Xếp Hoa cúc quanh tâm Vàng',
+        idea:'<strong>Đừng cố giải từng mặt màu một!</strong> Khối Rubik được xếp <strong>từng tầng từ Đáy lên Trên</strong>. Ở Bước 1 cực kỳ nhẹ nhàng: bạn chỉ cần giữ <strong>tâm Vàng ở Trên</strong> rồi đưa <strong>4 viên cạnh có màu Trắng</strong> lên đứng xung quanh tâm Vàng, tạo hình bông <strong>Hoa cúc</strong> (nhụy Vàng ở giữa, 4 cánh Trắng bốn phía — bỏ qua 4 góc).',
+        gate:'Tôi thấy nhụy Vàng ở giữa và đủ 4 cánh Trắng xung quanh (không đếm 4 góc).',
+        recovery:'Ở Bước 1 chưa có tầng nào cần giữ! Nếu cánh Trắng cũ lỡ rơi xuống, cứ gạt tầng Trên dọn chỗ trống rồi nhấc lại thoải mái.'
       },
       {
-        n:2, short:'Dấu cộng Trắng', title:'Hạ Hoa cúc thành Dấu cộng Trắng ở Đáy',
-        idea:'Gạt Trên sang trái hoặc phải đến khi màu bên của một cánh trùng tâm bên. Xoay mặt đó nửa vòng để hạ cánh xuống Đáy.',
-        gate:'Bốn ô Trắng tạo dấu cộng ở Đáy, màu bên của từng cạnh khớp tâm.',
-        recovery:'Cạnh nào lệch tâm, xoay chính mặt đó nửa vòng để đưa cánh lên lại. Giữ các cạnh đã khớp ở Đáy.'
+        n:2, short:'Dấu cộng Trắng', title:'Hạ Hoa cúc thành Dấu cộng Trắng khớp màu ở Đáy',
+        idea:'Tại sao bước 1 phải xếp Hoa cúc lên đỉnh Vàng? Để bước 2 này <strong>không cần nhớ công thức đổi cạnh nào cả</strong>! Với từng cánh Trắng trên đỉnh, bạn chỉ cần <strong>gạt tầng Trên cho màu bên của nó thẳng hàng với ô tâm cùng màu</strong>, rồi <strong>xoay mặt bên đó nửa vòng (×2)</strong> đưa cánh Trắng úp xuống Đáy.',
+        gate:'Bốn ô Trắng tạo dấu cộng ở Đáy và cả 4 màu bên đều thẳng hàng với 4 ô tâm.',
+        recovery:'Nếu lỡ hạ nhầm cánh chưa khớp tâm, xoay chính mặt đó nửa vòng (×2) đưa cánh lên lại đỉnh Vàng, gạt cho khớp tâm rồi hạ lại.'
       },
       {
-        n:3, short:'4 góc Trắng', title:'Xếp 4 góc Trắng · Xong tầng 1!',
-        idea:'Tìm góc có Trắng và hai màu bên. Xoay cả khối để hai tâm cùng màu đó ở Trước và Phải, rồi gạt Trên cho góc nằm ngay trên khe.',
-        gate:'Đáy kín Trắng và hàng dưới của 4 mặt bên cùng màu với tâm.',
-        recovery:'Còn dấu cộng đúng thì cứ đưa góc sai lên lại bằng một nhịp. Nếu dấu cộng lệch, sửa từ bước 2.'
+        n:3, short:'4 góc Trắng', title:'Xếp 4 góc Trắng · Hoàn thành trọn Tầng 1!',
+        idea:'Bước này bạn chỉ học duy nhất <strong>1 nhịp tay gồm 4 động tác</strong> gọi là <strong>"Lên – Sang – Xuống – Về"</strong> (<code>Phải ↑ · Trên ← · Phải ↓ · Trên →</code>). Đặt viên Góc Trắng ngay phía trên khe đúng màu của nó, rồi lặp nhịp đó 1, 3 hoặc 5 lần cho tới khi Trắng úp xuống Đáy!',
+        gate:'Mặt Đáy đã kín 100% màu Trắng và hàng dưới cùng của cả 4 mặt bên đều thẳng màu tâm.',
+        recovery:'Nếu Dấu cộng Trắng ở Đáy vẫn nguyên, cứ tìm góc sai và làm 1 nhịp để nhấc nó lên lại. Nếu Dấu cộng bị lệch, sửa nhanh lại từ Bước 2.'
       }
     ] },
     { name:'2 · Tầng Giữa', steps:[
       {
-        n:4, short:'4 cạnh giữa', title:'Xếp 4 cạnh tầng Giữa · Xong 2 tầng dưới!',
-        idea:'Chọn cạnh ở Trên không có Vàng. Gạt Trên để màu bên khớp tâm Trước, tạo chữ T ngược với hàng dưới.',
-        gate:'Hai hàng dưới của cả 4 mặt bên đã khớp tâm, Đáy vẫn kín Trắng.',
-        recovery:'Tầng Trắng còn nguyên thì chỉ cần đưa cạnh sai lên lại. Nếu thiếu một góc Trắng, sửa góc trước.'
+        n:4, short:'4 cạnh giữa', title:'Xếp 4 cạnh tầng Giữa · Hoàn thành trọn 2 Tầng dưới!',
+        idea:'Bây giờ chỉ còn 4 viên Cạnh ở tầng Giữa (4 viên <strong>KHÔNG có màu Trắng, KHÔNG có màu Vàng</strong>). Tìm 1 viên cạnh như vậy ở tầng Trên, gạt tầng Trên để màu mặt trước của nó trùng tâm tạo thành <strong>chữ T ngược</strong>, rồi nhìn ô màu trên đỉnh để biết đưa nó sang khe <strong>bên Phải</strong> hay <strong>bên Trái</strong>.',
+        gate:'Hai hàng dưới cùng của cả 4 mặt bên đã khớp màu tâm 100%, mặt Đáy vẫn kín Trắng.',
+        recovery:'Nếu Tầng 1 vẫn kín Trắng, chỉ cần đẩy viên cạnh sai lên lại bằng bài "Cạnh bị kẹt". Nếu lỡ mất 1 góc Trắng ở Đáy, nhét lại góc đó theo Bước 3 trước.'
       }
     ] },
     { name:'3 · Tầng Vàng', steps:[
       {
-        n:5, short:'Dấu cộng Vàng', title:'Tạo Dấu cộng Vàng trên đỉnh',
-        idea:'Chỉ đếm 4 cạnh quanh tâm Vàng, bỏ qua các góc. Mỗi lần làm xong, nhìn lại hình rồi đặt cho đúng trước khi lặp.',
-        gate:'Cả 4 cạnh trên đỉnh đều ngửa Vàng, hai tầng dưới vẫn khớp.',
-        recovery:'Kiểm tra hai tầng dưới. Nếu còn nguyên, nhìn lại hình trên đỉnh và chọn đúng cách cầm.'
+        n:5, short:'Dấu cộng Vàng', title:'Tạo Dấu cộng Vàng trên đỉnh (Chỉ 1 công thức duy nhất!)',
+        idea:'Ở Bước 5, bạn <strong>tạm bỏ qua 4 viên góc</strong>, chỉ nhìn tâm Vàng và <strong>4 viên cạnh</strong> trên mặt Trên. Dùng đúng 1 công thức 6 động tác (kẹp nhịp "Lên – Sang – Xuống – Về" vào giữa <code>Trước ↻</code> và <code>Trước ↺</code>) để đi từng chặng: <strong>Chấm → Góc vuông (9h–12h) → Thanh ngang → Dấu cộng Vàng</strong>.',
+        gate:'Cả 4 cạnh quanh tâm Vàng đều ngửa Vàng lên đỉnh, hai tầng dưới vẫn nguyên vẹn.',
+        recovery:'Kiểm tra hai tầng dưới: nếu vẫn nguyên vẹn thì nhìn lại hình cạnh Vàng trên đỉnh, đặt đúng hướng (9h–12h hoặc nằm ngang) rồi làm tiếp.'
       },
       {
-        n:6, short:'Cạnh và góc Vàng', title:'Khớp 4 cạnh Vàng và đưa 4 góc Vàng về đúng nhà',
-        idea:'Làm phần A trước, phần B sau. Bỏ qua phần nào đã xong.',
-        gate:'Mỗi cạnh Vàng khớp tâm bên và mỗi góc có đủ ba màu của ba tâm quanh nó.',
-        recovery:'Còn dấu cộng thì kiểm tra cạnh trước, góc sau. Nếu mất dấu cộng, quay lại bước 5.'
+        n:6, short:'Cạnh và góc Vàng', title:'Khớp 4 cạnh Vàng (6A) & Đưa 4 góc Vàng về đúng nhà (6B)',
+        idea:'Bước 6 gồm 2 việc tách rời rất dễ theo dõi: <strong>Việc 6A</strong> dùng công thức <strong>Sune</strong> để 4 cạnh Vàng trùng màu 4 tâm bên; <strong>Việc 6B</strong> dùng công thức <strong>Niklas</strong> để 4 viên góc đứng đúng vị trí nhà của chúng (chưa cần mặt Vàng ngửa lên trên!). Việc nào đã đúng sẵn thì bỏ qua luôn.',
+        gate:'Cả 4 cạnh Vàng khớp tâm bên và cả 4 viên góc đều có đủ 3 màu khớp 3 tâm quanh nó.',
+        recovery:'Nếu Dấu cộng Vàng còn nguyên, kiểm tra lại từ 6A (cạnh) rồi mới tới 6B (góc). Nếu mất Dấu cộng, quay lại Bước 5.'
       },
       {
-        n:7, short:'Xoay góc cuối', title:'Xoay nốt các góc Vàng và về đích!',
-        idea:'Lật ngược cả khối một lần, giữ nguyên tâm Trước. Trắng lên Trên, Vàng xuống Đáy, một góc cần xoay ở Dưới–Trước–Phải.',
-        gate:'Cả 6 mặt đều kín một màu. Tôi đã tự giải xong khối 3×3!',
-        recovery:'Đang giữa nhịp thì giữ nguyên khối và làm hết nhịp. Chỉ khi bắt đầu lại từ đầu mới đặt Vàng lên Trên và kiểm tra từ dấu cộng Trắng.'
+        n:7, short:'Xoay góc cuối', title:'Xoay nốt các góc Vàng & Về đích 100%!',
+        idea:'Bước cuối cùng không cần học công thức mới! Bạn <strong>lật ngược cả khối một lần duy nhất</strong> để mặt <strong>Trắng lên Trên, Vàng xuống Đáy</strong>, rồi lặp lại nhịp quen thuộc <strong>"Lên – Sang – Xuống – Về"</strong> cho từng góc chưa úp Vàng xuống Đáy. Giữa hai góc, <strong>chỉ gạt tầng Đáy</strong> — tuyệt đối không xoay cả khối!',
+        gate:'Cả 6 mặt đều kín một màu. Tôi đã tự giải xong toàn bộ khối Rubik 3×3!',
+        recovery:'Đang dở nhịp 4 động tác thì cố làm hết động tác thứ 4. Nếu lỡ xoay cả khối làm rối hết, đặt Vàng lên Trên lại và kiểm tra từ bước còn giữ được.'
       }
     ] }
   ];
@@ -6697,43 +6835,384 @@ function beginnerStudio(prefix, view = 'top') {
   </div>`;
 }
 
+function beginnerVisualStrip(n) {
+  if (n === 1) {
+    return `<div class="lbl-visual-strip">
+      <div class="sg-card sg-good">
+        <span class="sg-badge">Mục tiêu Bước 1 · Bông Hoa cúc</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Bông hoa cúc có tâm Vàng ở giữa và 4 ô cạnh Trắng bốn phía, bỏ qua 4 góc">
+          <rect x="96" y="14" width="128" height="122" rx="10" fill="#1e293b"/>
+          <rect x="102" y="20" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="182" y="20" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="102" y="96" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="182" y="96" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="142" y="20" width="36" height="34" rx="4" fill="#f8fafc" stroke="#15803d" stroke-width="2.2"/>
+          <rect x="102" y="58" width="36" height="34" rx="4" fill="#f8fafc" stroke="#15803d" stroke-width="2.2"/>
+          <rect x="142" y="58" width="36" height="34" rx="4" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+          <rect x="182" y="58" width="36" height="34" rx="4" fill="#f8fafc" stroke="#15803d" stroke-width="2.2"/>
+          <rect x="142" y="96" width="36" height="34" rx="4" fill="#f8fafc" stroke="#15803d" stroke-width="2.2"/>
+          <text x="160" y="79" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">Nhụy</text>
+          <text x="160" y="157" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">4 cánh Trắng quanh tâm Vàng · Bỏ qua 4 góc</text>
+        </svg>
+        <div class="sg-cap">Không cần quan tâm màu bên của 4 cánh ở bước này — cứ gom đủ 4 cánh Trắng lên đỉnh trước!</div>
+      </div>
+      <div class="sg-card">
+        <span class="sg-badge">Mẹo tránh làm rơi cánh đã xếp</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Gạt tầng Trên đưa ô trống sang bên Phải trước khi đẩy cánh Trắng mới lên">
+          <rect x="96" y="14" width="128" height="122" rx="10" fill="#1e293b"/>
+          <rect x="102" y="20" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="142" y="20" width="36" height="34" rx="4" fill="#f8fafc" stroke="#15803d" stroke-width="2"/>
+          <rect x="182" y="20" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="102" y="58" width="36" height="34" rx="4" fill="#f8fafc" stroke="#15803d" stroke-width="2"/>
+          <rect x="142" y="58" width="36" height="34" rx="4" fill="#facc15"/>
+          <rect x="182" y="58" width="36" height="34" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2.4" stroke-dasharray="4 2"/>
+          <rect x="102" y="96" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="142" y="96" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="182" y="96" width="36" height="34" rx="4" fill="#475569"/>
+          <text x="200" y="79" text-anchor="middle" font-size="11.5" font-weight="900" fill="#14532d">Trống</text>
+          <text x="160" y="157" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Gạt tầng Trên chừa ô trống rồi mới đẩy lên!</text>
+        </svg>
+        <div class="sg-cap">Trước khi xoay mặt bên đưa cánh mới lên, nhìn đỉnh xem chỗ đó trống chưa. Đã có cánh cũ thì gạt tầng Trên né sang bên!</div>
+      </div>
+    </div>`;
+  }
+  if (n === 2) {
+    return `<div class="lbl-visual-strip">
+      <div class="sg-card sg-bad">
+        <span class="sg-badge">❌ Lệch màu tâm — Khoan hạ!</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Cánh Trắng ở trên có màu bên là Xanh lá nhưng tâm bên dưới lại là Đỏ nên cần gạt tầng Trên trước">
+          <rect x="96" y="12" width="128" height="22" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+          <text x="160" y="27" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">Cánh Trắng ở đỉnh</text>
+          <rect x="96" y="38" width="128" height="96" rx="8" fill="#1e293b"/>
+          <rect x="102" y="44" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="142" y="44" width="36" height="26" rx="3" fill="#15803d" stroke="#facc15" stroke-width="2.2"/>
+          <rect x="182" y="44" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="102" y="74" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="142" y="74" width="36" height="26" rx="3" fill="#dc2626" stroke="#facc15" stroke-width="2.2"/>
+          <rect x="182" y="74" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="102" y="104" width="116" height="24" rx="3" fill="#334155"/>
+          <text x="160" y="157" text-anchor="middle" font-size="12" font-weight="800" fill="#b91c1c">Xanh lá ≠ tâm Đỏ → Gạt tầng Trên tiếp!</text>
+        </svg>
+        <div class="sg-cap">Nếu xoay nửa vòng ngay lúc này, cánh xuống Đáy sẽ bị lệch màu bên và phải lật lên sửa lại.</div>
+      </div>
+      <div class="sg-card sg-good">
+        <span class="sg-badge">✅ Khớp thẳng tâm → Xoay ×2 xuống Đáy!</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Cánh Trắng có màu bên Đỏ trùng thẳng với tâm Đỏ ở giữa nên xoay mặt Trước nửa vòng xuống Đáy">
+          <rect x="96" y="12" width="128" height="22" rx="5" fill="#f8fafc" stroke="#15803d" stroke-width="1.8"/>
+          <text x="160" y="27" text-anchor="middle" font-size="11.5" font-weight="900" fill="#14532d">Cánh Trắng ở đỉnh</text>
+          <rect x="96" y="38" width="128" height="96" rx="8" fill="#1e293b"/>
+          <rect x="102" y="44" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="142" y="44" width="36" height="26" rx="3" fill="#dc2626" stroke="#4ade80" stroke-width="2.4"/>
+          <rect x="182" y="44" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="102" y="74" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="142" y="74" width="36" height="26" rx="3" fill="#dc2626" stroke="#4ade80" stroke-width="2.4"/>
+          <rect x="182" y="74" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="102" y="104" width="116" height="24" rx="3" fill="#334155"/>
+          <text x="160" y="157" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">Đỏ thẳng Đỏ ✓ → Xoay mặt Trước ×2!</text>
+        </svg>
+        <div class="sg-cap">Thấy 2 ô cùng màu xếp dọc thẳng hàng là bấm xoay mặt đó nửa vòng (×2) — cánh Trắng rơi đúng nhà ở Đáy!</div>
+      </div>
+    </div>`;
+  }
+  if (n === 4) {
+    return `<div class="lbl-visual-strip">
+      <div class="sg-card sg-good">
+        <span class="sg-badge">1. Tạo chữ T ngược ở mặt Trước</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Cạnh Đỏ Xanh lá khớp với tâm Đỏ và hàng Đáy tạo hình chữ T ngược">
+          <rect x="100" y="12" width="120" height="22" rx="5" fill="#15803d"/>
+          <text x="160" y="27" text-anchor="middle" font-size="11.5" font-weight="900" fill="#ffffff">Ô đỉnh: Xanh lá</text>
+          <rect x="96" y="38" width="128" height="96" rx="8" fill="#1e293b"/>
+          <rect x="102" y="44" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="142" y="44" width="36" height="26" rx="3" fill="#dc2626" stroke="#4ade80" stroke-width="2.2"/>
+          <rect x="182" y="44" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="102" y="74" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="142" y="74" width="36" height="26" rx="3" fill="#dc2626" stroke="#4ade80" stroke-width="2.2"/>
+          <rect x="182" y="74" width="36" height="26" rx="3" fill="#475569"/>
+          <rect x="102" y="104" width="36" height="26" rx="3" fill="#dc2626"/>
+          <rect x="142" y="104" width="36" height="26" rx="3" fill="#dc2626"/>
+          <rect x="182" y="104" width="36" height="26" rx="3" fill="#dc2626"/>
+          <text x="160" y="157" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Cạnh Đỏ + Tâm Đỏ + Đáy Đỏ = Chữ T ngược!</text>
+        </svg>
+        <div class="sg-cap">Chỉ chọn viên cạnh ở tầng Trên <strong>KHÔNG có màu Vàng</strong>, rồi gạt tầng Trên khớp thành chữ T ngược.</div>
+      </div>
+      <div class="sg-card">
+        <span class="sg-badge">2. Nhìn ô trên đỉnh để rẽ Phải hay Trái</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Ô đỉnh Xanh lá khớp tâm Phải thì đi sang Phải, ô đỉnh Xanh dương khớp tâm Trái thì đi sang Trái">
+          <rect x="16" y="44" width="76" height="54" rx="8" fill="#2563eb"/>
+          <text x="54" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">Tâm Trái</text>
+          <text x="54" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dbeafe">X.Dương</text>
+          <rect x="108" y="34" width="104" height="74" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+          <text x="160" y="62" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">Nhìn ô đỉnh</text>
+          <text x="160" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">← Trái | Phải →</text>
+          <rect x="228" y="44" width="76" height="54" rx="8" fill="#15803d"/>
+          <text x="266" y="68" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">Tâm Phải</text>
+          <text x="266" y="86" text-anchor="middle" font-size="11.5" font-weight="800" fill="#dcfce7">Xanh lá</text>
+          <text x="160" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Mẹo nhớ: Đẩy TRÁNH sang phía ngược lại trước!</text>
+          <text x="160" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Sang Phải: Trên ← · Sang Trái: Trên →</text>
+        </svg>
+        <div class="sg-cap">Công thức Sang Phải và Sang Trái đối xứng gương hệt nhau — nhớ 1 chiều là tự suy ra chiều kia!</div>
+      </div>
+    </div>`;
+  }
+  if (n === 5) {
+    return `<div class="lbl-visual-strip">
+      <div class="sg-card">
+        <span class="sg-badge">1. Bỏ qua 4 góc Vàng cho đỡ rối</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Bỏ qua 4 góc Vàng để thấy rõ 2 cạnh Vàng tạo thành góc vuông 9 giờ và 12 giờ">
+          <rect x="96" y="14" width="128" height="122" rx="10" fill="#1e293b"/>
+          <rect x="102" y="20" width="36" height="34" rx="4" fill="#334155"/>
+          <rect x="142" y="20" width="36" height="34" rx="4" fill="#facc15" stroke="#15803d" stroke-width="2.4"/>
+          <rect x="182" y="20" width="36" height="34" rx="4" fill="#334155"/>
+          <rect x="102" y="58" width="36" height="34" rx="4" fill="#facc15" stroke="#15803d" stroke-width="2.4"/>
+          <rect x="142" y="58" width="36" height="34" rx="4" fill="#facc15"/>
+          <rect x="182" y="58" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="102" y="96" width="36" height="34" rx="4" fill="#334155"/>
+          <rect x="142" y="96" width="36" height="34" rx="4" fill="#475569"/>
+          <rect x="182" y="96" width="36" height="34" rx="4" fill="#334155"/>
+          <text x="160" y="42" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">12h</text>
+          <text x="120" y="80" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">9h</text>
+          <text x="160" y="157" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Chỉ nhìn hình dấu + ở giữa · Mặc kệ 4 góc!</text>
+        </svg>
+        <div class="sg-cap">Nếu thấy góc vuông, gạt tầng Trên đặt đúng <strong>9 giờ (Trái) và 12 giờ (Sau)</strong> rồi mới bấm công thức!</div>
+      </div>
+      <div class="sg-card sg-good">
+        <span class="sg-badge">2. 1 công thức đi qua cả 3 chặng</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Chuỗi tiến hóa từ Chấm sang Góc vuông sang Thanh ngang rồi thành Dấu cộng Vàng">
+          <rect x="14" y="34" width="60" height="60" rx="7" fill="#1e293b"/>
+          <rect x="35" y="55" width="18" height="18" rx="3" fill="#facc15"/>
+          <text x="44" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Chấm</text>
+          <text x="84" y="69" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">→</text>
+          <rect x="94" y="34" width="60" height="60" rx="7" fill="#1e293b"/>
+          <rect x="115" y="38" width="18" height="17" rx="3" fill="#facc15"/>
+          <rect x="98" y="55" width="17" height="18" rx="3" fill="#facc15"/>
+          <rect x="115" y="55" width="18" height="18" rx="3" fill="#facc15"/>
+          <text x="124" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">9h–12h</text>
+          <text x="164" y="69" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">→</text>
+          <rect x="174" y="34" width="60" height="60" rx="7" fill="#1e293b"/>
+          <rect x="178" y="55" width="17" height="18" rx="3" fill="#facc15"/>
+          <rect x="195" y="55" width="18" height="18" rx="3" fill="#facc15"/>
+          <rect x="213" y="55" width="17" height="18" rx="3" fill="#facc15"/>
+          <text x="204" y="114" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Ngang</text>
+          <text x="244" y="69" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">→</text>
+          <rect x="254" y="34" width="54" height="60" rx="7" fill="#1e293b"/>
+          <rect x="273" y="38" width="16" height="17" rx="3" fill="#facc15"/>
+          <rect x="258" y="55" width="15" height="18" rx="3" fill="#facc15"/>
+          <rect x="273" y="55" width="16" height="18" rx="3" fill="#facc15"/>
+          <rect x="289" y="55" width="15" height="18" rx="3" fill="#facc15"/>
+          <rect x="273" y="73" width="16" height="17" rx="3" fill="#facc15"/>
+          <text x="281" y="114" text-anchor="middle" font-size="12" font-weight="900" fill="#15803d">Cộng ✓</text>
+          <text x="160" y="152" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Mỗi lần lặp tiến đúng 1 bậc — tối đa 3 lần là xong!</text>
+        </svg>
+        <div class="sg-cap">Công thức chỉ là mở mặt Trước, làm 1 nhịp <strong>Lên–Sang–Xuống–Về</strong>, rồi đóng mặt Trước lại!</div>
+      </div>
+    </div>`;
+  }
+  if (n === 6) {
+    return `<div class="lbl-visual-strip">
+      <div class="sg-card sg-good">
+        <span class="sg-badge">✅ Đây là Góc ĐÚNG NHÀ (6B)</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Góc nằm giữa tâm Vàng Đỏ Xanh lá và bản thân viên có đủ 3 màu Vàng Đỏ Xanh lá dù bị xoay lệch">
+          <rect x="92" y="14" width="136" height="24" rx="6" fill="#facc15"/>
+          <text x="160" y="30" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">Tâm Trên: Vàng</text>
+          <rect x="26" y="56" width="84" height="44" rx="7" fill="#dc2626"/>
+          <text x="68" y="82" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">Tâm Đỏ</text>
+          <rect x="122" y="48" width="76" height="60" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2.4"/>
+          <text x="160" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#14532d">Viên Góc</text>
+          <text x="160" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">Đỏ·Xanh·Vàng</text>
+          <rect x="210" y="56" width="84" height="44" rx="7" fill="#15803d"/>
+          <text x="252" y="82" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">Tâm Xanh</text>
+          <text x="160" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">Đủ cả 3 màu quanh nó → ĐÚNG NHÀ ✓</text>
+          <text x="160" y="157" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">(Kể cả ô Vàng đang quay ngang vẫn tính là đúng!)</text>
+        </svg>
+        <div class="sg-cap">Thấy 1 góc đúng nhà → <strong>xoay cả khối</strong> đưa góc đó về <strong>Trước–Phải</strong> rồi bấm Niklas!</div>
+      </div>
+      <div class="sg-card sg-bad">
+        <span class="sg-badge">❌ Đây là Góc SAI NHÀ (6B)</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Góc nằm giữa tâm Vàng Đỏ Xanh lá nhưng lại mang màu Cam và Xanh dương nên là sai nhà">
+          <rect x="92" y="14" width="136" height="24" rx="6" fill="#facc15"/>
+          <text x="160" y="30" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">Tâm Trên: Vàng</text>
+          <rect x="26" y="56" width="84" height="44" rx="7" fill="#dc2626"/>
+          <text x="68" y="82" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">Tâm Đỏ</text>
+          <rect x="122" y="48" width="76" height="60" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2"/>
+          <text x="160" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#991b1b">Viên Góc</text>
+          <text x="160" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b91c1c">Cam·X.Dương</text>
+          <rect x="210" y="56" width="84" height="44" rx="7" fill="#15803d"/>
+          <text x="252" y="82" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">Tâm Xanh</text>
+          <text x="160" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#b91c1c">Lệch màu tâm bên → SAI NHÀ ✗</text>
+          <text x="160" y="157" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Cần bấm Niklas để hoán đổi 3 góc kia về đúng chỗ</text>
+        </svg>
+        <div class="sg-cap">Chưa có góc nào đúng nhà thì làm Niklas 1 lần từ hướng bất kỳ, chắc chắn sẽ xuất hiện 1 góc đúng nhà!</div>
+      </div>
+    </div>`;
+  }
+  if (n === 7) {
+    return `<div class="lbl-visual-strip">
+      <div class="sg-card">
+        <span class="sg-badge">1. Lật ngược cả khối 1 lần duy nhất</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Lật ngược khối Rubik một lần từ Vàng ở Trên sang Trắng ở Trên và Vàng ở Đáy">
+          <rect x="20" y="28" width="110" height="84" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+          <rect x="34" y="38" width="82" height="24" rx="5" fill="#facc15"/>
+          <text x="75" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">Vàng (Trên)</text>
+          <rect x="34" y="76" width="82" height="24" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+          <text x="75" y="92" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">Trắng (Đáy)</text>
+          <text x="160" y="76" text-anchor="middle" font-size="16" font-weight="900" fill="#1d4ed8">↻</text>
+          <rect x="190" y="28" width="110" height="84" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+          <rect x="204" y="38" width="82" height="24" rx="5" fill="#f8fafc" stroke="#94a3b8"/>
+          <text x="245" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">Trắng (Trên)</text>
+          <rect x="204" y="76" width="82" height="24" rx="5" fill="#facc15"/>
+          <text x="245" y="92" text-anchor="middle" font-size="12" font-weight="900" fill="#422006">Vàng (Đáy)</text>
+          <text x="160" y="142" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">Giữ nguyên mặt Đỏ ở Trước rồi lật Trắng lên Trên!</text>
+          <text x="160" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Từ lúc này KHÔNG xoay cả khối thêm lần nào nữa</text>
+        </svg>
+        <div class="sg-cap">Để Vàng xuống Đáy giúp bạn dùng lại đúng nhịp <strong>Lên – Sang – Xuống – Về</strong> đã thuộc từ Bước 3!</div>
+      </div>
+      <div class="sg-card sg-good">
+        <span class="sg-badge">2. Xong 1 góc → CHỈ gạt tầng Đáy!</span>
+        <svg class="sg-svg" viewBox="0 0 320 170" role="img" aria-label="Sau khi góc Dưới Trước Phải đã úp Vàng xuống Đáy, chỉ gạt tầng Đáy để đưa góc tiếp theo vào">
+          <rect x="86" y="20" width="148" height="58" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+          <text x="160" y="45" text-anchor="middle" font-size="12" font-weight="900" fill="#92400e">2 tầng Trên (giữ yên!)</text>
+          <text x="160" y="65" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">Tạm rối là bình thường</text>
+          <rect x="86" y="88" width="148" height="36" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2.4"/>
+          <text x="160" y="110" text-anchor="middle" font-size="12.5" font-weight="900" fill="#14532d">← CHỈ gạt tầng Đáy →</text>
+          <text x="160" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">Đưa góc Vàng chưa xong vào Dưới–Trước–Phải</text>
+          <text x="160" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="currentColor">Làm hết góc cuối là cả khối tự khớp 100%!</text>
+        </svg>
+        <div class="sg-cap">Bấm <strong>▶ Tự chạy</strong> ở hai ví dụ 3D bên dưới để tận mắt thấy 2 tầng trên tự lắp lại nguyên vẹn ở góc cuối!</div>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
 function beginnerBody(n) {
   const examples = (group, hint) => `<div class="studio-split lbl-studio">
     ${beginnerStudio('lbl-' + group)}
     <div class="studio-catalog"><h3>${hint}</h3><div class="rescue-tabs" id="lbl-${group}-tabs"></div></div>
   </div>`;
-  const beat = `<div class="card"><strong>Nhịp cơ bản · Làm đủ 4 động tác</strong>
-    <div class="move-strip">${renderMoveStripHTML(parseAlg(BASIC), -1)}</div></div>`;
+  const beat = `<div class="card lbl-guide-card">
+    <h3>Nhịp tay duy nhất cần thuộc: "Lên – Sang – Xuống – Về"</h3>
+    <p>Đây là nhịp 4 động tác bạn sẽ dùng xuyên suốt Bước 3, Bước 5 và Bước 7. Hãy đọc nhẩm theo tiếng Việt và <strong>luôn bấm đủ cả 4 động tác</strong> (đừng quên động tác thứ 4 "Về"!):</p>
+    <div class="lbl-rhythm-bar">
+      <div class="lbl-rhythm-step"><strong>1. Lên</strong><span>Phải ↑</span></div>
+      <div class="lbl-rhythm-step"><strong>2. Sang</strong><span>Trên ←</span></div>
+      <div class="lbl-rhythm-step"><strong>3. Xuống</strong><span>Phải ↓</span></div>
+      <div class="lbl-rhythm-step"><strong>4. Về</strong><span>Trên →</span></div>
+    </div>
+    <div class="move-strip">${renderMoveStripHTML(parseAlg(BASIC), -1)}</div>
+    <p class="small-muted">Mẹo luyện tay 30 giây: Cầm khối Rubik và làm liên tiếp đúng <strong>6 lần nhịp này</strong> — khối sẽ tự quay về hệt như ban đầu!</p>
+  </div>`;
   switch (n) {
     case 1: return pieceIntro() + `
-      <div class="card"><strong>Hoa cúc · Nhụy Vàng, 4 cánh Trắng</strong><br>Gạt Trên để tránh cánh cũ. Cứ thử, nếu rơi một cánh thì nhấc lại!</div>
-      <div class="card">Bấm <strong>Tiếp ▶</strong> rồi xoay theo mũi tên một nấc. Dấu ×2 nghĩa là xoay nửa vòng.</div>
-      ${examples('daisy','Cạnh Trắng của bạn ở đâu?')}`;
-    case 2: return `<div class="card">Lặp với từng cánh còn lại. Thứ tự màu trên khối của bạn có thể khác ví dụ.</div>
+      <div class="card lbl-guide-card">
+        <h3>3 cặp màu đối diện cố định trên khối Rubik</h3>
+        <p>Mỗi ô <strong>Tâm</strong> (1 màu ở chính giữa mặt) không bao giờ đổi chỗ cho nhau, nên nó quyết định màu cuối cùng của cả mặt đó:</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;font-weight:750;">
+          <span><span class="cpill cp-w">Trắng</span> đối diện <span class="cpill cp-y">Vàng</span></span>
+          <span><span class="cpill cp-r">Đỏ</span> đối diện <span class="cpill cp-o">Cam</span></span>
+          <span><span class="cpill cp-g">Xanh lá</span> đối diện <span class="cpill cp-b">Xanh dương</span></span>
+        </div>
+      </div>
+      ${beginnerVisualStrip(1)}
+      <div class="card lbl-guide-card">
+        <h3>Cách xếp Hoa cúc từng bước trên khối thật</h3>
+        <ol class="lbl-steps">
+          <li><strong>Cầm khối đúng chiều:</strong> để ô tâm <strong>Vàng</strong> hướng lên <strong>Trên</strong> (trời), tâm <strong>Trắng</strong> ở dưới <strong>Đáy</strong>.</li>
+          <li><strong>Tìm 1 viên Cạnh có màu Trắng</strong> (viên nằm giữa 2 góc, có 2 màu). Không đếm các viên Góc ở 4 góc nhọn.</li>
+          <li><strong>Kiểm tra chỗ trống trên đỉnh:</strong> trước khi đẩy cánh mới lên, nhìn đỉnh xem vị trí đó đã có cánh Trắng cũ chưa. Nếu có rồi, <strong>gạt tầng Trên</strong> để đưa ô trống vào đón trước.</li>
+          <li><strong>Bấm chọn tình huống giống khối của bạn bên dưới</strong> rồi bấm <strong>▶ Tự chạy</strong> hoặc <strong>Tiếp ▶</strong> để xem khối 3D xoay theo từng nấc (dấu <strong>×2</strong> nghĩa là xoay nửa vòng 180°).</li>
+        </ol>
+      </div>
+      ${examples('daisy','Viên cạnh Trắng của bạn đang nằm ở đâu?')}`;
+    case 2: return `${beginnerVisualStrip(2)}
+      <div class="card lbl-guide-card">
+        <h3>Làm đúng 4 bước nhỏ cho từng cánh Hoa cúc</h3>
+        <ol class="lbl-steps">
+          <li><strong>Giữ nguyên tư thế:</strong> tâm <strong>Vàng ở Trên</strong>, 4 cánh Trắng đã nằm quanh tâm Vàng.</li>
+          <li><strong>Chọn đại 1 cánh Trắng</strong> và nhìn <strong>màu thứ hai</strong> nằm ngay mặt bên của cánh đó (ví dụ: Đỏ, Xanh lá, Cam hoặc Xanh dương).</li>
+          <li><strong>Chỉ gạt tầng Trên</strong> sang trái hoặc phải cho đến khi màu bên đó <strong>thẳng hàng dọc với ô tâm cùng màu</strong> ở tầng Giữa.</li>
+          <li><strong>Xoay chính mặt bên đó nửa vòng (×2)</strong> để thả cánh Trắng úp xuống mặt Đáy. Lặp lại cho cả 4 cánh là xong Dấu cộng Trắng chuẩn 100%!</li>
+        </ol>
+        <p class="small-muted">Thứ tự màu trên khối thật của bạn có thể khác ví dụ 3D dưới đây — chỉ cần làm đúng nguyên tắc "khớp màu tâm rồi mới xoay ×2".</p>
+      </div>
       <div>${beginnerStudio('lbl-petals','both')}</div>`;
     case 3: return `${frontSelector(n)}${beat}
-      ${examples('white','Nhìn ô Trắng của góc cần xếp')}
-      <div class="card">Đừng dừng giữa nhịp. Xong một góc, tìm góc khác và chọn lại màu Trước.</div>`;
-    case 4: return `${frontSelector(n)}
-      <div class="card">Ô còn lại trên đỉnh trùng tâm bên nào thì đi sang bên đó. Nếu trên đỉnh chỉ còn cạnh có Vàng mà tầng Giữa chưa xong, chọn bài cạnh kẹt.</div>
-      ${examples('middle','Đi về phía tâm cùng màu')}
-      <div class="card">Lặp cho đủ 4 cạnh. Mỗi lần đổi mặt Trước, chọn lại màu để hình giống khối thật.</div>`;
-    case 5: return `<div class="card"><strong>Trước ↻ · Nhịp cơ bản · Trước ↺</strong>
-      <div class="move-strip">${renderMoveStripHTML(parseAlg(YELLOW_CROSS), -1, [1,4,1])}</div></div>
-      ${examples('cross','Chọn hình đang thấy · Chỉ nhìn cạnh')}
-      <div class="callout good">Có đủ dấu cộng rồi thì sang bước 6 ngay.</div>`;
-    case 6: return `<h3>6A · Khớp 4 cạnh Vàng với 4 tâm bên</h3>
-      <div class="card">Gạt Trên từng nấc, nhìn cả 4 mặt bên đến khi có ít nhất 2 cạnh khớp tâm. Nếu đã khớp cả 4 thì sang 6B.</div>
-      ${examples('align','Sune · Hai cạnh nào đang khớp?')}
-      <div class="card">Nếu hai cạnh đối diện khớp, làm Sune một lần, rồi gạt Trên tìm hai cạnh kề khớp. Xoay cả khối cho chúng về Sau và Phải.</div>
-      <h3>6B · Đưa 4 góc Vàng về đúng nhà</h3>
-      <div class="card">So ba màu của góc với ba tâm quanh nó. Đủ cả ba là đúng nhà, kể cả khi Vàng còn quay ngang!</div>
-      ${examples('home','Niklas · Tìm góc đúng nhà')}
-      <div class="card">Đã đúng cả 4 góc thì dừng. Khi làm Niklas, đừng gạt Trên riêng để tìm góc vì sẽ lệch các cạnh.</div>`;
-    case 7: return `<div class="callout warn"><strong>Phía trên tạm thời trông hơi rối là BÌNH THƯỜNG — tuyệt đối KHÔNG xoay cả khối, chỉ xoay tầng Đáy!</strong></div>
+      <div class="card lbl-guide-card">
+        <h3>Cách xếp từng viên Góc Trắng (làm 4 lần cho 4 góc)</h3>
+        <ol class="lbl-steps">
+          <li><strong>Tìm 1 viên Góc có màu Trắng ở tầng Trên</strong> và đọc 2 màu còn lại của nó (ví dụ: Trắng – Đỏ – Xanh lá).</li>
+          <li><strong>Đưa viên Góc về đúng trên "nhà" của nó:</strong> xoay cả khối để 2 ô tâm cùng màu đó nằm ở mặt <strong>Trước</strong> và mặt <strong>Phải</strong> (chọn màu Trước ở khung trên để hình 3D đổi màu giống hệt khối của bạn), rồi <strong>gạt tầng Trên</strong> đưa viên Góc đó đứng ngay góc <strong>Trên–Trước–Phải</strong>.</li>
+          <li><strong>Lặp nhịp "Lên – Sang – Xuống – Về"</strong>:
+            <br>• Ô Trắng quay sang <strong>Phải</strong> → làm đúng <strong>1 nhịp</strong> là vào ngay!
+            <br>• Ô Trắng ngửa lên <strong>Trên</strong> → làm <strong>3 nhịp</strong>.
+            <br>• Ô Trắng quay ra <strong>Trước</strong> → làm <strong>5 nhịp</strong>.</li>
+          <li><strong>Góc Trắng bị kẹt dưới Đáy?</strong> Đặt góc bị sai đó ở <strong>Dưới–Trước–Phải</strong> rồi làm <strong>1 nhịp</strong> để nhấc nó lên tầng Trên trước, sau đó làm lại từ bước 2.</li>
+        </ol>
+      </div>
+      ${examples('white','Chọn hướng ô Trắng của viên Góc bạn đang xếp')}
+      <div class="callout info"><strong>Nhắc nhỏ quan trọng:</strong> Luôn bấm đủ động tác thứ 4 (<strong>Trên → · Về</strong>) của mỗi nhịp! Xếp xong 1 góc thì tìm góc Trắng tiếp theo và chọn lại màu Trước.</div>`;
+    case 4: return `${frontSelector(n)}${beginnerVisualStrip(4)}
+      <div class="card lbl-guide-card">
+        <h3>Cách đưa từng viên Cạnh vào tầng Giữa (làm 4 lần cho 4 khe)</h3>
+        <ol class="lbl-steps">
+          <li><strong>Quét 4 viên Cạnh trên tầng Trên</strong> và tìm viên <strong>KHÔNG có màu Vàng</strong> (vì viên có màu Vàng là của tầng 3, không thuộc tầng Giữa).</li>
+          <li><strong>Tạo chữ T ngược:</strong> gạt tầng Trên để <strong>màu mặt bên</strong> của viên Cạnh trùng thẳng với ô tâm cùng màu (chọn màu mặt Trước đó ở khung trên cho hình 3D khớp với tay bạn).</li>
+          <li><strong>Xem ô màu ngửa lên đỉnh</strong> của viên Cạnh đó trùng với tâm bên <strong>Phải</strong> hay bên <strong>Trái</strong>:
+            <br>• Trùng tâm bên <strong>Phải</strong> → chọn bài <strong>Đi Sang Phải</strong> (đẩy tránh sang Trái trước).
+            <br>• Trùng tâm bên <strong>Trái</strong> → chọn bài <strong>Đi Sang Trái</strong> (đẩy tránh sang Phải trước).</li>
+          <li><strong>Trên đỉnh toàn cạnh Vàng mà tầng Giữa chưa xong?</strong> Nghĩa là viên cần tìm đang kẹt hoặc lật ngược ở khe giữa → chọn bài thứ 3 (<strong>Cạnh bị kẹt</strong>) để đẩy nó lên đỉnh trước!</li>
+        </ol>
+      </div>
+      ${examples('middle','Chọn hướng viên Cạnh cần đi (hoặc cứu viên kẹt)')}
+      <div class="callout good"><strong>Mẹo kiểm tra xong Bước 4:</strong> Xoay vòng quanh cả 4 mặt bên — hai hàng dưới cùng của mỗi mặt đều phải kín 1 màu trùng tâm, và mặt Đáy vẫn kín Trắng!</div>`;
+    case 5: return `${beginnerVisualStrip(5)}
+      <div class="card lbl-guide-card">
+        <h3>Công thức duy nhất của Bước 5 (6 động tác)</h3>
+        <p>Chỉ cần nhớ câu thần chú: <strong>Mở mặt Trước (Trước ↻) → Làm 1 nhịp "Lên – Sang – Xuống – Về" → Đóng mặt Trước (Trước ↺)</strong>.</p>
+        <div class="move-strip">${renderMoveStripHTML(parseAlg(YELLOW_CROSS), -1, [1,4,1])}</div>
+        <ol class="lbl-steps">
+          <li><strong>Che 4 góc đi, chỉ nhìn 4 cạnh quanh tâm Vàng:</strong> bạn sẽ rơi vào 1 trong 3 hình: <strong>Chấm</strong> (0 cạnh Vàng), <strong>Góc vuông</strong> (2 cạnh kề) hoặc <strong>Thanh ngang</strong> (2 cạnh đối diện).</li>
+          <li><strong>Đặt đúng hướng trước khi xoay:</strong> Góc vuông phải đặt ở <strong>9 giờ (Trái) &amp; 12 giờ (Sau)</strong>; Thanh ngang phải đặt <strong>nằm ngang (Trái–Phải)</strong>.</li>
+          <li><strong>Làm xong 1 lần, nhìn lại đỉnh rồi xoay tiếp bậc kế</strong> cho tới khi đủ cả 4 cánh tạo thành <strong>Dấu cộng Vàng</strong>!</li>
+        </ol>
+      </div>
+      ${examples('cross','Chọn đúng hình các cạnh Vàng bạn đang thấy')}
+      <div class="callout good">Mặt Trên đã có sẵn Dấu cộng Vàng (đủ 4 cạnh Vàng ngửa lên)? Bỏ qua bước xoay và sang thẳng <strong>Bước 6</strong>!</div>`;
+    case 6: return `<div class="card lbl-guide-card">
+        <h3>Phần 6A · Khớp 4 cạnh Vàng với 4 ô tâm bên (Công thức Sune)</h3>
+        <ol class="lbl-steps">
+          <li><strong>Chỉ gạt tầng Trên</strong> từng nấc một rồi đếm xem có mấy cạnh Vàng trùng màu tâm bên dưới (luôn luôn tìm được ít nhất 2 cạnh trùng!).</li>
+          <li><strong>Nếu trùng luôn cả 4 mặt:</strong> chúc mừng, bỏ qua 6A và xuống thẳng <strong>Phần 6B</strong>!</li>
+          <li><strong>Nếu trùng 2 cạnh KỀ NHAU:</strong> xoay <strong>cả khối</strong> sao cho 2 cạnh đã khớp nằm ở phía <strong>Sau</strong> và bên <strong>Phải</strong> (2 cạnh sai nằm ở Trước và Trái), rồi làm bài <strong>Sune + gạt Trên</strong> bên dưới.</li>
+          <li><strong>Nếu trùng 2 cạnh ĐỐI DIỆN:</strong> cầm mặt bên nào ở Trước cũng được, làm Sune 1 lần sẽ tự biến thành 2 cạnh kề nhau — sau đó gạt tầng Trên tìm 2 cạnh kề và làm thêm 1 lần nữa!</li>
+        </ol>
+      </div>
+      ${examples('align','Chọn trường hợp 2 cạnh khớp (kề nhau hay đối diện)')}
+      ${beginnerVisualStrip(6)}
+      <div class="card lbl-guide-card">
+        <h3>Phần 6B · Đưa 4 viên góc Vàng về đúng nhà (Công thức Niklas)</h3>
+        <ol class="lbl-steps">
+          <li><strong>Kiểm tra từng góc trên đỉnh:</strong> một góc được gọi là <strong>"đúng nhà"</strong> khi 3 màu trên viên đó khớp đủ 3 màu tâm quanh nó (kể cả khi mặt Vàng chưa ngửa lên trên!).</li>
+          <li><strong>Nếu cả 4 góc đã đúng nhà:</strong> xong Bước 6 ngay — bấm sang <strong>Bước 7</strong>!</li>
+          <li><strong>Nếu có đúng 1 góc đúng nhà:</strong> xoay <strong>CẢ KHỐI</strong> (tuyệt đối <strong>không gạt tầng Trên</strong> kẻo lệch 4 cạnh vừa làm ở 6A!) để góc đúng nhà đứng ở góc <strong>Trên–Trước–Phải</strong>, rồi làm Niklas 1 hoặc 2 lần.</li>
+          <li><strong>Nếu chưa có góc nào đúng nhà:</strong> cầm mặt bên bất kỳ ở Trước, làm Niklas 1 lần sẽ lập tức xuất hiện 1 góc đúng nhà!</li>
+        </ol>
+      </div>
+      ${examples('home','Chọn trường hợp góc đúng nhà bạn đang thấy')}`;
+    case 7: return `${beginnerVisualStrip(7)}
+      <div class="callout warn"><strong>⚠️ Lưu ý sống còn của Bước 7:</strong> Trong lúc xoay các góc cuối, <strong>phía trên tạm thời trông hơi rối là BÌNH THƯỜNG — tuyệt đối KHÔNG xoay cả khối, chỉ xoay tầng Đáy!</strong></div>
       ${beat}
-      <div class="card">Ở Dưới–Trước–Phải, Vàng hướng Phải thì làm 2 nhịp, hướng Trước thì làm 4 nhịp. Làm hết động tác thứ tư của mỗi nhịp rồi mới kiểm tra.</div>
-      <div class="card">Vàng úp xuống rồi mới đổi góc bằng cách gạt <strong>chỉ tầng Đáy</strong> sang trái, phải hoặc nửa vòng. Khi Đáy Vàng kín, gạt Đáy khớp tâm lần cuối.</div>
+      <div class="card lbl-guide-card">
+        <h3>Làm đúng 4 bước cuối để giải xong khối Rubik 3×3!</h3>
+        <ol class="lbl-steps">
+          <li><strong>Lật ngược cả khối 1 lần duy nhất:</strong> giữ mặt Đỏ (hoặc mặt bất kỳ) ở Trước, lật úp khối sao cho mặt <strong>Trắng lên Trên</strong> và mặt <strong>Vàng xuống Đáy</strong>. Khóa chặt tư thế này suốt Bước 7!</li>
+          <li><strong>Đưa 1 góc Vàng chưa úp xuống Đáy vào vị trí Dưới–Trước–Phải</strong> (bằng cách chỉ gạt tầng Đáy).</li>
+          <li><strong>Lặp nhịp "Lên – Sang – Xuống – Về"</strong> (<code>Phải ↑ · Trên ← · Phải ↓ · Trên →</code>):
+            <br>• Ô Vàng quay sang <strong>Phải</strong> → làm đúng <strong>2 nhịp</strong>.
+            <br>• Ô Vàng quay ra <strong>Trước</strong> → làm đúng <strong>4 nhịp</strong>.
+            <br>• <strong>Bắt buộc bấm hết động tác thứ 4 ("Về · Trên →")</strong> ngay cả khi thấy ô Vàng đã úp xuống!</li>
+          <li><strong>Chuyển góc tiếp theo:</strong> khi ô Vàng của góc đó đã úp xuống Đáy, <strong>CHỈ gạt tầng Đáy</strong> đưa góc chưa xong tiếp theo vào Dưới–Trước–Phải rồi lặp lại bước 3. Khi góc cuối cùng xong, toàn bộ 2 tầng trên tự khớp lại 100% — chỉ cần gạt tầng Đáy 1 cái cuối là hoàn thành!</li>
+        </ol>
+      </div>
       <div class="finish-examples"><div>${beginnerStudio('lbl-two','bottom')}</div><div>${beginnerStudio('lbl-three','bottom')}</div></div>`;
   }
 }
