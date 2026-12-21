@@ -1144,8 +1144,9 @@
 
       <div class="one-idea">
         <span class="oi-lbl">Chỉ cần nhớ 1 điều này ở Bước 6</span>
-        Thay vì xếp tầng 1 rồi mới xếp tầng 2, ta sẽ ghép <strong>1 viên Góc Trắng + 1 viên Cạnh tầng giữa</strong> thành 1 cặp dính liền, rồi nhét cả cặp vào khe. Làm 4 lần cho 4 khe là xong trọn 2 tầng dưới!
+        Thay vì xếp tầng 1 rồi mới xếp tầng 2, ta sẽ ghép <strong>1 viên Góc Trắng + 1 viên Cạnh tầng giữa</strong> thành <strong>1 cặp dính liền</strong>, rồi nhét cả cặp vào khe. Làm 4 lần cho 4 khe là xong trọn 2 tầng dưới!
         <br>Để dễ nhìn trên khối thật, từ Bước 6 đến Bước 9 ta luôn cầm: <span class="cpill cp-r">Đỏ ở Trước mặt</span> · <span class="cpill cp-g">Xanh lá bên Phải</span> · <span class="cpill cp-w">Trắng ở Đáy</span> — mục tiêu là <strong>khe Trước–Phải</strong> (cần cặp: <em>Góc Trắng–Đỏ–Xanh lá</em> và <em>Cạnh Đỏ–Xanh lá</em>).
+        <div class="stuck-goal-strip" id="step6-concept-visuals"></div>
       </div>
 
       <!-- 6A: Interactive Stuck-Slot Visual Explainer & 3-Move Extractor -->
@@ -3279,6 +3280,148 @@ renderCrossDemo();
 
     function baseCentersAndCross() {
       return { U11:'Y', F11:'R', R11:'G', F10:'R', R10:'G' };
+    }
+
+    // 0. Step 6 Core Concept visual strip ("Chỉ cần nhớ 1 điều này ở Bước 6")
+    const conceptHost = document.getElementById('step6-concept-visuals');
+    if (conceptHost) {
+      function drawSingleCubie(cx, cy, s, faces) {
+        const cdx = +(s * 0.866).toFixed(1), cdy = +(s * 0.5).toFixed(1), cdz = s;
+        const pT = [cx, cy - 2*cdy], pL = [cx - cdx, cy - cdy], pM = [cx, cy], pR = [cx + cdx, cy - cdy];
+        const pBL = [cx - cdx, cy - cdy + cdz], pBM = [cx, cy + cdz], pBR = [cx + cdx, cy - cdy + cdz];
+        const uQ = inset([pT, pR, pM, pL], 0.10);
+        const fQ = inset([pL, pM, pBM, pBL], 0.10);
+        const rQ = inset([pM, pR, pBR, pBM], 0.10);
+        let g = `<polygon points="${poly([pT,pR,pBR,pBM,pBL,pL])}" fill="#0f172a" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>`;
+        g += `<polygon points="${poly(uQ)}" fill="${COL[faces.U||'X']}" stroke="#1e293b" stroke-width="0.7" opacity="${faces.U?1:0.55}"/>`;
+        g += `<polygon points="${poly(fQ)}" fill="${COL[faces.F||'X2']}" stroke="#1e293b" stroke-width="0.7" opacity="${faces.F?1:0.55}"/>`;
+        g += `<polygon points="${poly(rQ)}" fill="${COL[faces.R||'X2']}" stroke="#1e293b" stroke-width="0.7" opacity="${faces.R?1:0.55}"/>`;
+        return g;
+      }
+
+      // Concept Card 1: Edge + Corner -> 1x1x2 stacked pair
+      const c1PairOutline = [
+        [208, 43], [228, 54.5], [228, 100.5], [208, 112], [188, 100.5], [188, 54.5]
+      ];
+      const conceptSvg1 = `<svg class="sg-svg" viewBox="0 0 264 176" role="img" aria-label="Ghép 1 viên Cạnh Đỏ–Xanh lá với 1 viên Góc Trắng–Đỏ–Xanh lá thành 1 cặp dính liền">
+        <defs>
+          <marker id="sc-arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+        <!-- Labels above pieces -->
+        <rect x="10" y="16" width="64" height="22" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="42" y="30.5" text-anchor="middle" font-size="8.8" font-weight="800" fill="#1e293b">Cạnh 2 màu</text>
+        <rect x="80" y="16" width="64" height="22" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text x="112" y="30.5" text-anchor="middle" font-size="8.8" font-weight="800" fill="#1e293b">Góc 3 màu</text>
+        <rect x="164" y="14" width="90" height="23" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+        <text x="209" y="29" text-anchor="middle" font-size="9" font-weight="900" fill="#15803d">1 cặp dính liền</text>
+
+        <!-- Loose Edge (Red + Green) -->
+        ${drawSingleCubie(42, 74, 21, { F:'R', R:'G' })}
+        <!-- Plus sign -->
+        <text x="77" y="83" text-anchor="middle" font-size="19" font-weight="900" fill="#2563eb">+</text>
+        <!-- Loose Corner (White + Red + Green, valid chirality U=W, R=R, F=G) -->
+        ${drawSingleCubie(112, 74, 21, { U:'W', F:'G', R:'R' })}
+        <text x="112" y="66" text-anchor="middle" font-size="6.7" font-weight="900" fill="#475569">Trắng</text>
+
+        <!-- Merge Arrow -->
+        <line x1="140" y1="77" x2="173" y2="77" stroke="#2563eb" stroke-width="2.6" marker-end="url(#sc-arr-blue)"/>
+        <text x="155" y="69" text-anchor="middle" font-size="8.6" font-weight="900" fill="#1d4ed8">Ghép</text>
+
+        <!-- Merged 1x1x2 vertical bar (Lower Corner + Upper Edge) -->
+        ${drawSingleCubie(208, 89, 23, { F:'R', R:'G' })}
+        ${drawSingleCubie(208, 66, 23, { F:'R', R:'G' })}
+        <polygon points="${poly(c1PairOutline)}" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linejoin="round"/>
+
+        <!-- Bottom White indicator for the merged pair -->
+        <line x1="208" y1="114" x2="208" y2="122" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="167" y="122" width="82" height="19" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+        <text x="208" y="134.5" text-anchor="middle" font-size="8.2" font-weight="800" fill="#334155">Mặt đáy: Trắng</text>
+
+        <!-- Bottom summary pill -->
+        <rect x="18" y="148" width="228" height="22" rx="11" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="132" y="162.5" text-anchor="middle" font-size="8.8" font-weight="800" fill="#1d4ed8">Mặt Đỏ thẳng hàng · Mặt Xanh thẳng hàng</text>
+      </svg>`;
+
+      // Concept Card 2: Grip orientation (Red Front, Green Right, White Bottom) + Insert pair into FR slot
+      const c2SlotBox = [pt(2,3,2), pt(3,3,2), pt(3,2,2), pt(3,2,0), pt(3,3,0), pt(2,3,0)];
+      const conceptSvg2 = `<svg class="sg-svg" viewBox="0 0 264 176" role="img" aria-label="Cầm Đỏ ở Trước, Xanh lá bên Phải, Trắng ở Đáy và nhét cặp vào khe Trước–Phải">
+        <defs>
+          <marker id="sc-arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 1 1 L 9 5 L 1 9 z" fill="#16a34a"/>
+          </marker>
+        </defs>
+        ${buildIsoCube({ stickers: baseCentersAndCross() })}
+        <!-- Empty FR target slot highlighted in amber -->
+        <polygon points="${poly(c2SlotBox)}" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="4 2.5" stroke-linejoin="round"/>
+
+        <!-- Grip pills: Red Front, Green Right, White Bottom -->
+        <rect x="4" y="84" width="66" height="21" rx="6" fill="#dc2626"/>
+        <text x="37" y="97.5" text-anchor="middle" font-size="8.7" font-weight="900" fill="#ffffff">Đỏ · Trước</text>
+        <line x1="70" y1="94" x2="94" y2="87" stroke="#dc2626" stroke-width="1.6"/>
+
+        <rect x="180" y="96" width="80" height="21" rx="6" fill="#16a34a"/>
+        <text x="220" y="109.5" text-anchor="middle" font-size="8.7" font-weight="900" fill="#ffffff">Xanh lá · Phải</text>
+        <line x1="180" y1="104" x2="152" y2="88" stroke="#16a34a" stroke-width="1.6"/>
+
+        <!-- Floating 1x1x2 pair ready to drop into FR slot -->
+        ${drawSingleCubie(216, 53, 16, { F:'R', R:'G' })}
+        ${drawSingleCubie(216, 37, 16, { F:'R', R:'G' })}
+        <text x="216" y="13.5" text-anchor="middle" font-size="8.4" font-weight="900" fill="#15803d">Cả cặp 1×1×2</text>
+
+        <!-- Curved green drop arrow from pair straight into FR slot -->
+        <path d="M 197 56 Q 160 61 134 94" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" opacity="0.88"/>
+        <path d="M 197 56 Q 160 61 134 94" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#sc-arr-green)"/>
+
+        <!-- Bottom White grip + target slot caption -->
+        <rect x="24" y="148" width="84" height="22" rx="11" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+        <text x="66" y="162.5" text-anchor="middle" font-size="8.7" font-weight="900" fill="#1e293b">Trắng ở Đáy</text>
+        <rect x="114" y="148" width="132" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+        <text x="180" y="162.5" text-anchor="middle" font-size="8.7" font-weight="900" fill="#b45309">Nhét vào khe Trước–Phải</text>
+      </svg>`;
+
+      // Concept Card 3: Done x4 slots = Both bottom layers 100% solved!
+      const sDoneF2L = {
+        U11:'Y',
+        F00:'R', F10:'R', F20:'R', F01:'R', F11:'R', F21:'R',
+        R00:'G', R10:'G', R20:'G', R01:'G', R11:'G', R21:'G'
+      };
+      const conceptSvg3 = `<svg class="sg-svg" viewBox="0 0 264 176" role="img" aria-label="Hoàn thành cả 4 khe là xong trọn 2 tầng dưới">
+        ${buildIsoCube({ stickers: sDoneF2L })}
+        <!-- Crisp green separator line above the 2 solved bottom layers -->
+        <polyline points="${poly([pt(0,3,2), pt(3,3,2), pt(3,0,2)])}" fill="none" stroke="#16a34a" stroke-width="2.6"/>
+        <!-- Left bracket: 2 bottom layers solved -->
+        <path d="M 71 71 L 63 71 L 63 103 L 71 103" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round"/>
+        <text x="58" y="84" text-anchor="end" font-size="9.4" font-weight="900" fill="#15803d">2 Tầng</text>
+        <text x="58" y="96" text-anchor="end" font-size="9.4" font-weight="900" fill="#15803d">Dưới ✓</text>
+        <!-- Right badge: x4 slots -->
+        <line x1="168" y1="86" x2="181" y2="86" stroke="#16a34a" stroke-width="1.8"/>
+        <rect x="180" y="68" width="78" height="36" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="219" y="83" text-anchor="middle" font-size="9.5" font-weight="900" fill="#15803d">Làm 4 lần</text>
+        <text x="219" y="96" text-anchor="middle" font-size="8.4" font-weight="700" fill="#166534">cho đủ 4 khe!</text>
+        <!-- Bottom success pill -->
+        <rect x="24" y="148" width="216" height="22" rx="11" fill="#dcfce7" stroke="#16a34a" stroke-width="1.3"/>
+        <text x="132" y="162.5" text-anchor="middle" font-size="9" font-weight="900" fill="#15803d">✓ Xong trọn 2 tầng dưới — chỉ còn tầng Vàng!</text>
+      </svg>`;
+
+      conceptHost.innerHTML = `
+        <div class="sg-card">
+          <span class="sg-badge">1. Ghép thành 1 cặp dính liền</span>
+          ${conceptSvg1}
+          <div class="sg-cap">Ghép <strong>Cạnh Đỏ–Xanh lá</strong> + <strong>Góc Trắng–Đỏ–Xanh lá</strong> thành 1 thanh 1×1×2 khớp màu.</div>
+        </div>
+        <div class="sg-card">
+          <span class="sg-badge">2. Cầm đúng góc &amp; Nhét vào khe</span>
+          ${conceptSvg2}
+          <div class="sg-cap">Giữ <strong>Đỏ Trước · Xanh lá Phải · Trắng Đáy</strong>, nhét cả cặp vào <strong>khe Trước–Phải</strong>.</div>
+        </div>
+        <div class="sg-card sg-good">
+          <span class="sg-badge">3. Làm 4 lần = Xong 2 tầng dưới ✅</span>
+          ${conceptSvg3}
+          <div class="sg-cap">Lặp lại cho đủ <strong>4 khe</strong> quanh khối là hoàn thành trọn vẹn <strong>2 tầng dưới</strong>!</div>
+        </div>
+      `;
     }
 
     // 1. Where are the 4 vertical slots?
