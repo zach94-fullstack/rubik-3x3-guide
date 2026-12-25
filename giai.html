@@ -348,6 +348,10 @@
   .seg-btn, .btn, .swatch, .cell, .m-pill, .method-tab { touch-action: manipulation; }
   #print-sheet { display: none; }
 
+  .mobile-only { display: none; }
+  .palette-dock { display: contents; }
+  .player-stage { display: contents; }
+
   @media (min-width: 1000px) {
     .painter-body { grid-template-columns: max-content minmax(280px, 1fr); }
     .preview { position: sticky; top: calc(var(--header-height) + 12px); }
@@ -367,14 +371,113 @@
   @media (max-width: 980px) {
     .topbar-inner, .controls-bar { justify-content: center; }
   }
-  @media (max-width: 720px) {
-    .page { padding: 12px 12px 40px; }
-    .card { padding: 12px; }
-    .net { grid-template-columns: repeat(2, max-content); grid-template-areas: "U F" "R B" "L D"; }
+  @media (max-width: 768px) {
+    .mobile-only { display: inline-flex; }
+    .mobile-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .topbar-inner { padding: 6px 8px; gap: 6px; justify-content: space-between; }
+    .brand { flex: 1 1 0; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+    .brand > div { min-width: 0; overflow: hidden; }
+    .brand-mark { display: none; }
+    .brand h1 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { display: none; }
+    .topbar-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .controls-bar { display: none; width: 100%; justify-content: center; padding-top: 6px; border-top: 1px solid var(--border); }
+    .controls-bar[data-open="true"] { display: flex; }
+
+    .page { padding: 10px 10px 148px; gap: 12px; }
+    .wrap.mobile-solving .page { padding-bottom: 32px; }
+    .card { padding: 10px; border-radius: 10px; }
+    .section-head { margin-bottom: 8px; }
+    .section-head h2 { font-size: 18px; }
+    .hold-banner { padding: 8px 10px; font-size: 14.5px; line-height: 1.45; }
+    .hold-centers { display: none; }
+
+    .palette-dock {
+      display: flex; flex-direction: column; gap: 6px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 38;
+      background: var(--card); border-top: 1.5px solid var(--border);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
+    }
+    .wrap.mobile-solving .palette-dock { display: none; }
+    .palette {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+      margin: 0; width: 100%;
+    }
+    .swatch {
+      flex-direction: column; justify-content: center; gap: 2px;
+      padding: 4px 2px; border-radius: 10px; min-width: 44px; min-height: 54px;
+      border-width: 2px;
+    }
+    .swatch .sw-name, .swatch kbd {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    .swatch .chip { width: 30px; height: 30px; font-size: 15px; }
+    .swatch[aria-pressed="true"] .chip::after { font-size: 15px; }
+    .swatch .tally {
+      font-size: 13.5px; padding: 0; background: transparent;
+      white-space: nowrap; letter-spacing: -0.04em;
+    }
+    .swatch .tally.full::after, .swatch .tally.over::after { content: ""; }
+    .dock-solve-btn { width: 100%; min-height: 44px; font-size: 15.5px; font-weight: 800; }
+
+    .painter-body { gap: 12px; }
+    .painter-body.preview-top .preview { order: -1; }
+    .net {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas: "U F" "R B" "L D";
+      gap: 8px; justify-content: stretch;
+    }
+    .face { display: flex; flex-direction: column; align-items: center; padding: 6px 5px; }
+    .face-name { width: 100%; font-size: 14px; justify-content: center; }
+    .face-cue { text-align: center; max-width: 100%; font-size: 13.5px; }
+    .action-bar { margin-top: 12px; gap: 6px; }
+    .action-bar .btn-row { width: 100%; }
+    .action-bar #solve-btn { display: none; }
+    .action-bar .btn { flex: 1 1 auto; font-size: 14px; padding: 6px 8px; }
+    #paint-error { scroll-margin-bottom: 164px; }
+
+    .method-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .method-tab { padding: 8px 9px; }
+    .mt-title { font-size: 14.5px; }
+    .mt-sub { font-size: 13.5px; line-height: 1.3; }
+
+    .results-layout { gap: 12px; }
+    .player {
+      position: sticky; top: var(--header-height); z-index: 25;
+      padding: 8px 10px; gap: 6px; border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    .player-head { gap: 4px; }
+    .player-count { font-size: 14.5px; }
+    .player-stage {
+      display: grid; grid-template-columns: 112px minmax(0, 1fr);
+      gap: 8px; align-items: start;
+    }
+    .player .cube3d-canvas { width: 112px; }
+    .player .camera-bar { margin-top: 2px; gap: 4px; }
+    .player .view-badge { display: none; }
+    .player .reset-camera { font-size: 13.5px; padding: 4px 8px; width: 100%; }
+    .now-action {
+      padding: 7px 9px; font-size: 13.5px; line-height: 1.35; gap: 4px;
+      max-height: 138px; overflow-y: auto;
+    }
+    .exp-move { font-size: 14.5px; gap: 5px; }
+    .player-controls {
+      display: grid; grid-template-columns: 44px 1fr 1.25fr 1fr 44px; gap: 5px;
+    }
+    .player-controls .btn { width: 100%; padding: 4px 4px; font-size: 14px; }
+    .player-kb-hint { display: none; }
+    .stage-card { padding: 10px; }
+    .stage-titles h3 { font-size: 16.5px; }
   }
-  @media (max-width: 420px) {
-    .net { grid-template-columns: max-content; grid-template-areas: "U" "F" "R" "B" "L" "D"; }
+  @media (max-width: 400px) {
+    :root { --cell: 44px; }
+    .page { padding-inline: 6px; }
+    .card { padding: 8px; }
+    .net { gap: 6px; }
+    .face { padding: 5px 4px; }
+    .face-grid { gap: 2px; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -400,14 +503,18 @@
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <div class="brand">
+        <a class="btn sm back-link" id="back-link" href="./index.html" title="Về tài liệu học">←<span class="mobile-sr"> Về tài liệu học</span></a>
         <span class="brand-mark" aria-hidden="true">3×3</span>
         <div>
           <h1>Tô Màu & Giải Rubik 3×3</h1>
           <div class="brand-sub">Tô 48 ô · Giải theo đúng công thức LBL hoặc CFOP-lite · Khối 3D xoay được</div>
         </div>
-        <a class="btn sm back-link" id="back-link" href="./index.html">← Về tài liệu học</a>
       </div>
-      <div class="controls-bar">
+      <div class="topbar-actions mobile-only">
+        <button type="button" class="btn sm" id="preview-toggle" aria-pressed="false" title="Hiện hoặc cuộn tới khối 3D xem trước">🧊 3D</button>
+        <button type="button" class="btn sm" id="settings-toggle" aria-expanded="false" aria-controls="controls-bar" title="Mở cài đặt hiển thị">⚙️</button>
+      </div>
+      <div class="controls-bar" id="controls-bar">
         <div class="seg-group" role="group" aria-label="Hiển thị tên động tác">
           <button class="seg-btn" id="lang-plain" aria-pressed="true">🗣️ Tiếng Việt</button>
           <button class="seg-btn" id="lang-codes" aria-pressed="false">🔤 Kèm ký hiệu</button>
@@ -443,8 +550,11 @@
         <h2 id="painter-title">1. Tô màu khối của bạn</h2>
         <span class="tag info paint-progress" id="paint-progress" aria-live="polite">Đã tô: 0 / 48 ô</span>
       </div>
-      <div class="palette" id="palette" role="group" aria-label="Chọn màu để tô (phím 1–6, phím 0 để tẩy)"></div>
-      <div class="painter-body">
+      <div class="palette-dock" id="palette-dock">
+        <div class="palette" id="palette" role="group" aria-label="Chọn màu để tô (phím 1–6, phím 0 để tẩy)"></div>
+        <button type="button" class="btn good-btn dock-solve-btn mobile-only" id="dock-solve-btn">🔍 Tìm lời giải (<span id="dock-progress">0/48</span>)</button>
+      </div>
+      <div class="painter-body" id="painter-body">
         <div class="net" id="net" aria-label="Sáu mặt khối Rubik trải phẳng"></div>
         <div class="preview">
           <div id="preview-3d"></div>
@@ -499,16 +609,18 @@
               <span class="tag info" id="p-method"></span>
               <strong class="player-count" id="p-cnt">Động tác 0 / 0</strong>
             </div>
-            <div id="player-3d"></div>
+            <div class="player-stage">
+              <div id="player-3d"></div>
+              <div class="now-action" id="p-explain" aria-live="polite"></div>
+            </div>
             <div class="btn-row player-controls">
-              <button class="btn sm" id="p-first">⏮ Về đầu</button>
+              <button class="btn sm" id="p-first" title="Về đầu">⏮<span class="mobile-sr"> Về đầu</span></button>
               <button class="btn sm" id="p-prev">◀ Lùi</button>
               <button class="btn sm primary" id="p-play">▶ Tự chạy</button>
               <button class="btn sm" id="p-next">Tiếp ▶</button>
-              <button class="btn sm" id="p-last">⏭ Cuối</button>
+              <button class="btn sm" id="p-last" title="Cuối">⏭<span class="mobile-sr"> Cuối</span></button>
             </div>
-            <div class="now-action" id="p-explain" aria-live="polite"></div>
-            <span class="small-muted">Phím tắt: ← → lùi/tiếp · Space tự chạy · R về góc chuẩn · W A S D xoay góc nhìn.</span>
+            <span class="small-muted player-kb-hint">Phím tắt: ← → lùi/tiếp · Space tự chạy · R về góc chuẩn · W A S D xoay góc nhìn.</span>
           </aside>
           <div class="stages" id="stages"></div>
         </div>
@@ -1067,12 +1179,14 @@ function refreshPainter() {
   }
   const painted = stickers.filter((c, i) => c && !isCenter(i)).length;
   $('paint-progress').textContent = `Đã tô: ${painted} / 48 ô`;
+  $('dock-progress').textContent = `${painted}/48`;
   previewCube.setState(stickers.map(c => c || 'X'), {});
 }
 
 function invalidate() {
   stopPlayer();
   repairMode = false;
+  wrap.classList.remove('mobile-solving');
   results.hidden = true;
   $('repair-banner').hidden = true;
   $('print-sheet').innerHTML = '';
@@ -1182,6 +1296,7 @@ function solve({ repairCornerTwist = false } = {}) {
     startState = Array.from(stickers);
     solutions = { lbl, cfop: {} };
     results.hidden = false;
+    wrap.classList.add('mobile-solving');
     $('solved-note').hidden = true;
     $('solution-area').hidden = false;
     $('print-btn').hidden = false;
@@ -1199,6 +1314,7 @@ function solve({ repairCornerTwist = false } = {}) {
   solutions = { lbl: Solver.solveLBL(startState), cfop: {} };
   results.hidden = false;
   const done = solutions.lbl.alreadySolved;
+  wrap.classList.toggle('mobile-solving', !done);
   $('solved-note').hidden = !done;
   $('solution-area').hidden = done;
   $('print-btn').hidden = done;
@@ -1207,6 +1323,23 @@ function solve({ repairCornerTwist = false } = {}) {
   results.scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
 }
 $('solve-btn').onclick = () => solve();
+$('dock-solve-btn').onclick = () => solve();
+$('settings-toggle').onclick = () => {
+  const bar = $('controls-bar');
+  const open = bar.dataset.open !== 'true';
+  bar.dataset.open = String(open);
+  $('settings-toggle').setAttribute('aria-expanded', String(open));
+  updateHeaderHeight();
+};
+$('preview-toggle').onclick = () => {
+  const body = $('painter-body');
+  const pinned = body.classList.toggle('preview-top');
+  $('preview-toggle').setAttribute('aria-pressed', String(pinned));
+  if (pinned) {
+    wrap.classList.remove('mobile-solving');
+    $('preview-3d').scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'center' });
+  }
+};
 
 function renderMethod() {
   const lbl = solutions.lbl, cfop = cfopSolution(allowM);
@@ -1372,7 +1505,10 @@ function renderPrint(sol) {
     </article>` : ''}`;
 }
 $('print-btn').onclick = () => window.print();
-$('edit-btn').onclick = () => $('painter').scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+$('edit-btn').onclick = () => {
+  wrap.classList.remove('mobile-solving');
+  $('painter').scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+};
 
 const player = { sol: null, meta: [], frames: [], step: 0, playing: false, timer: 0, pending: null, pills: [] };
 
