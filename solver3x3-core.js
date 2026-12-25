@@ -1083,14 +1083,110 @@
     return sol;
   }
 
-  function solveLBL(stickers, { repairCornerTwist = false, repairPhysical = false } = {}) {
+  function quarterCount(tok) {
+    return tok.endsWith('2') ? 2 : tok.endsWith("'") ? 3 : 1;
+  }
+  function combineSameFace(a, b) {
+    const face = a[0];
+    if (face !== b[0]) return undefined;
+    const q = (quarterCount(a) + quarterCount(b)) % 4;
+    if (q === 0) return null;
+    if (q === 2) return face + '2';
+    return q === 3 ? face + "'" : face;
+  }
+  function popLastMove(block) {
+    block.moves.pop();
+    block.moveNotes.pop();
+    if (--block.chunks[block.chunks.length - 1] === 0) block.chunks.pop();
+  }
+  function shiftFirstMove(block) {
+    block.moves.shift();
+    block.moveNotes.shift();
+    if (--block.chunks[0] === 0) block.chunks.shift();
+  }
+  function noteSimplified(block, kind) {
+    const tag = kind === 'cancel' ? 'Đã bỏ cặp nước nối hoàn tác nhau.' : 'Đã gộp nước nối cùng mặt.';
+    if (!block.why.includes(tag)) block.why = `${block.why} (${tag})`;
+  }
+  function simplifyTransitions(sol, startState) {
+    const flat = [];
+    for (const st of sol.stages) {
+      for (const b of st.blocks) flat.push({ stage: st, block: b });
+    }
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < flat.length - 1; i++) {
+        const prev = flat[i].block;
+        const next = flat[i + 1].block;
+        const a = prev.moves.at(-1);
+        const b = next.moves[0];
+        if (!a || !b || a[0] !== b[0]) continue;
+        const merged = combineSameFace(a, b);
+        if (merged === null) {
+          popLastMove(prev);
+          shiftFirstMove(next);
+          if (
+            flat[i].stage === flat[i + 1].stage &&
+            prev.moves.length > 0 &&
+            next.moves.length > 0 &&
+            prev.formulaName === next.formulaName &&
+            prev.formulaName.startsWith('Dấu cộng Vàng')
+          ) {
+            prev.moves.push(...next.moves);
+            prev.moveNotes.push(...next.moveNotes);
+            prev.chunks.push(...next.chunks);
+            prev.title = 'Gộp 2 lần công thức Dấu cộng Vàng';
+            noteSimplified(prev, 'cancel');
+            next.moves.length = 0;
+          } else {
+            if (next.moves.length) noteSimplified(next, 'cancel');
+            else if (prev.moves.length) noteSimplified(prev, 'cancel');
+          }
+        } else {
+          popLastMove(prev);
+          next.moves[0] = merged;
+          next.moveNotes[0] = MOVE_VI[merged].full;
+          noteSimplified(next, 'merge');
+        }
+        if (!next.moves.length) flat.splice(i + 1, 1);
+        if (!prev.moves.length) flat.splice(i, 1);
+        changed = true;
+        break;
+      }
+    }
+    const sim = startState.slice();
+    const newStages = [];
+    for (const st of sol.stages) {
+      const kept = flat.filter((entry) => entry.stage === st).map((entry) => entry.block);
+      if (!kept.length) continue;
+      st.blocks = kept;
+      st.grip = grip(sim);
+      for (const b of kept) {
+        b.grip = grip(sim);
+        for (const m of b.moves) applyMove(sim, m);
+      }
+      st.moves = kept.flatMap((b) => b.moves);
+      st.moveNotes = kept.flatMap((b) => b.moveNotes);
+      st.formulaName = [...new Set(kept.map((b) => b.formulaName))].join(' · ');
+      newStages.push(st);
+    }
+    sol.stages = newStages;
+    sol.allMoves = newStages.flatMap((s) => s.moves);
+    sol.totalMoves = sol.allMoves.length;
+    sol.faceTurns = sol.allMoves.filter((m) => !MOVE_VI[m].isRotation).length;
+    return sol;
+  }
+
+  function solveLBL(stickers, { repairCornerTwist = false, repairPhysical = false, simplify = true } = {}) {
     const valid = repairPhysical
       ? preparePhysicalRepair(stickers, false)
       : repairCornerTwist
         ? preparePhysicalRepair(stickers, true)
         : validatePaintedCube(stickers);
     if (!valid.ok) return valid;
-    const book = lesson(valid.state, 'lbl');
+    const startCopy = (valid.realState ?? valid.state).slice();
+    const book = lesson(valid.state.slice(), 'lbl');
     whiteCross(book, true);
     cheapestFirst(book, BOTTOM_CORNERS, whiteCorner);
     book.stage(3, 'Đưa từng góc Trắng vào khe giữa hai tâm cùng màu để hoàn thành tầng đầu.');
@@ -1103,7 +1199,8 @@
     twistYellow(book);
     book.stage(7, 'Giữ nguyên mặt Trước và xoay từng góc Vàng tại Dưới–Trước–Phải.');
     const sol = book.finish();
-    return valid.realState ? finalizePhysicalRepair(sol, valid.realState, 'lbl') : sol;
+    const out = valid.realState ? finalizePhysicalRepair(sol, valid.realState, 'lbl') : sol;
+    return simplify ? simplifyTransitions(out, startCopy) : out;
   }
 
   // public/3x3/index.html — STUCK_CASES, readyPairs and F2L_1..3
@@ -1125,8 +1222,8 @@
     [8, "U' R U2 R' U2 R U' R'", [4, 1, 3]],
     [8, "U F' U' F U2 F' U F", [4, 1, 3]],
     [8, "U F' U2 F U2 F' U F", [4, 1, 3]],
-    [9, "R U R' U R U' R'", [3, 1, 3]],
-    [9, "R U2 R' U R U' R'", [3, 1, 3]],
+    [9, "R U R' U R U' R'", [3, 4]],
+    [9, "R U2 R' U R U' R'", [3, 4]],
     [9, "F' U' F U' F' U F", [3, 1, 3]],
     [9, "F' U2 F U' F' U F", [3, 1, 3]],
   ];
@@ -1262,7 +1359,7 @@
     [
       'H · Hai cặp đèn xe',
       "R U R' U R U' R' U R U2 R'",
-      [4, 4, 3],
+      [3, 4, 1, 3],
       'Chưa góc nào ngửa Vàng, hai cặp đèn Vàng chiếu sang Trái và Phải.',
     ],
     [
@@ -1392,14 +1489,18 @@
       align(s, U_TURNS, isSolvedCube),
     );
   }
-  function solveCFOP(stickers, { allowM = false, repairCornerTwist = false, repairPhysical = false } = {}) {
+  function solveCFOP(
+    stickers,
+    { allowM = false, repairCornerTwist = false, repairPhysical = false, simplify = true } = {},
+  ) {
     const valid = repairPhysical
       ? preparePhysicalRepair(stickers, false)
       : repairCornerTwist
         ? preparePhysicalRepair(stickers, true)
         : validatePaintedCube(stickers);
     if (!valid.ok) return valid;
-    const book = lesson(valid.state, 'cfop');
+    const startCopy = (valid.realState ?? valid.state).slice();
+    const book = lesson(valid.state.slice(), 'cfop');
     whiteCross(book, false);
     f2l(book);
     yellowCross(book, false);
@@ -1408,7 +1509,8 @@
     permuteLastLayer(book, allowM);
     book.stage(4, 'Xếp góc rồi đổi cạnh để từng hàng trên khớp với tâm bên.');
     const sol = book.finish();
-    return valid.realState ? finalizePhysicalRepair(sol, valid.realState, 'cfop') : sol;
+    const out = valid.realState ? finalizePhysicalRepair(sol, valid.realState, 'cfop') : sol;
+    return simplify ? simplifyTransitions(out, startCopy) : out;
   }
 
   const api = {

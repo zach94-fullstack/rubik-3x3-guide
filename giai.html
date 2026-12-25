@@ -329,23 +329,32 @@
   .grip { font-size: 15px; margin: 6px 0 4px; }
   .why { font-size: 15.5px; margin: 0 0 8px; }
 
-  .move-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .move-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .move-chunk {
-    display: inline-flex; flex-direction: column; gap: 6px; padding: 7px 9px;
-    border-radius: 10px; background: var(--background); border: 1.5px solid var(--border);
-    max-width: 100%;
+    display: inline-flex; flex-wrap: wrap; gap: 5px; padding: 4px 6px;
+    border-radius: 8px; background: var(--background); border: 1px solid var(--border);
+    align-items: center; max-width: 100%;
   }
+  .move-chunk.is-rhythm {
+    flex-direction: column; align-items: stretch; gap: 6px; padding: 7px 9px;
+    border-radius: 10px; border-width: 1.5px;
+  }
+  .move-chunk.rhythm-basic { border-color: var(--info-bd); background: var(--info-bg); }
+  .move-chunk.rhythm-reverse { border-color: var(--purp-bd); background: var(--purp-bg); }
+  .move-chunk.rhythm-sledge { border-color: var(--warn-bd); background: var(--warn-bg); }
   .move-chunk.is-rot { border-style: dashed; border-color: var(--purp-bd); }
-  .move-chunk.is-current { border-color: #2563eb; background: var(--info-bg); box-shadow: inset 0 0 0 1px #2563eb; }
+  .move-chunk.is-current { border-color: #2563eb; box-shadow: inset 0 0 0 1.5px #2563eb; }
   .move-chunk.is-done { border-color: var(--good-bd); background: var(--good-bg); }
   .beat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .beat-title { font-size: 13.5px; font-weight: 800; color: var(--muted-foreground); line-height: 1.25; }
-  .move-chunk.is-current .beat-title { color: var(--info-fg); }
+  .beat-title { font-size: 13.5px; font-weight: 850; color: var(--foreground); line-height: 1.25; }
+  .move-chunk.rhythm-basic .beat-title { color: var(--info-fg); }
+  .move-chunk.rhythm-reverse .beat-title { color: var(--purp-fg); }
+  .move-chunk.rhythm-sledge .beat-title { color: var(--warn-fg); }
   .move-chunk.is-done .beat-title { color: var(--good-fg); }
   .beat-play {
     display: inline-flex; align-items: center; justify-content: center; gap: 4px;
     padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
-    background: var(--card); color: var(--foreground); font: inherit; font-size: 13.5px; font-weight: 750;
+    background: var(--background); color: var(--foreground); font: inherit; font-size: 13.5px; font-weight: 750;
     cursor: pointer; touch-action: manipulation;
   }
   .beat-play:hover { background: var(--accent); color: var(--accent-foreground); }
@@ -355,7 +364,8 @@
   .exp-beat-tok { padding: 1px 6px; border-radius: 5px; background: var(--background); border: 1px solid var(--border); font-weight: 700; }
   .exp-beat-tok.done { background: var(--good-bg); border-color: var(--good-bd); color: var(--good-fg); }
   .exp-beat-tok.curr { background: #2563eb; border-color: #1d4ed8; color: #fff; }
-  .print-beat { margin: 2pt 0; }
+  .print-beat { display: inline; }
+  .print-beat.is-rhythm { display: block; margin: 2pt 0; }
   .m-pill {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 6px;
     background: var(--background); border: 1px solid var(--border); color: var(--foreground);
@@ -497,7 +507,7 @@
       display: grid; grid-template-columns: 44px 1.55fr 1fr; gap: 4px;
     }
     .beat-controls .btn { width: 100%; padding: 4px 4px; font-size: 13.5px; white-space: nowrap; }
-    .move-chunk { width: 100%; }
+    .move-chunk.is-rhythm { width: 100%; }
     .player-kb-hint { display: none; }
     .stage-card { padding: 10px; }
     .stage-titles h3 { font-size: 16.5px; }
@@ -668,7 +678,7 @@
   </main>
 </div>
 
-<script src="./solver3x3-core.js?v=3"></script>
+<script src="./solver3x3-core.js?v=4"></script>
 <script>
 'use strict';
 const Solver = window.RubikSolver3x3;
@@ -1436,46 +1446,14 @@ for (const [id, value] of [['m-off', false], ['m-on', true]]) {
   };
 }
 
-const KNOWN_BEATS = {
-  "R U R' U'": 'Nhịp Phải (Lên–Sang–Xuống–Về)',
-  "L' U' L U": 'Nhịp Trái (Lên–Sang–Xuống–Về)',
-  "U R U' R'": 'Đẩy & Nhấc Phải',
-  "U' F' U F": 'Chốt mặt Trước (Phải)',
-  "U' L' U L": 'Đẩy & Nhấc Trái',
-  "U F U' F'": 'Chốt mặt Trước (Trái)',
-  "R' F R F'": 'Búa tạ (Sledge)',
-  "R U R' U": 'Mở Sune',
-  "R U2 R'": 'Khép Sune',
-  "R U2 R' U'": 'Mở Anti-Sune',
-  "R U' R'": 'Gấp / Chèn Phải',
-  "R U R'": 'Nhấc / Chèn Phải',
-  "R' U' R": 'Nhấc góc Phải',
-  "F' U' F": 'Chèn Trước',
-  "F' U F": 'Tách / Chèn Trước',
-  "F' U2 F": 'Lật góc Trước',
-  "U R U' L'": 'Niklas · Nửa 1',
-  "U R' U' L": 'Niklas · Nửa 2',
-  "L' U' L": 'Nhấc / Chèn Trái',
+const CORE_RHYTHMS = {
+  "R U R' U'": { kind: 'basic', icon: '🎵', name: 'Nhịp cơ bản' },
+  "U R U' R'": { kind: 'reverse', icon: '🔁', name: 'Nhịp ngược' },
+  "R' F R F'": { kind: 'sledge', icon: '🔨', name: 'Nhịp đập búa' },
 };
 
-function beatLabel(tokens, ci, totalChunks) {
-  const seq = tokens.join(' ');
-  if (tokens.every(t => MOVE_VI[t]?.isRotation)) return '🔄 Đổi cách cầm';
-  if (tokens.length === 1) {
-    const t = tokens[0];
-    if (t === 'F' || t === 'f') return 'Mở Trước';
-    if (t === "F'" || t === "f'") return 'Đóng Trước';
-    if (t[0] === 'U') return 'Căn tầng Trên';
-    if (t[0] === 'D') return 'Căn tầng Đáy';
-    return MOVE_VI[t]?.short ?? `Nhịp ${ci + 1}`;
-  }
-  const known = KNOWN_BEATS[seq];
-  if (known) {
-    if (seq === "R U R' U'" && totalChunks > 1) return `Nhịp Phải · Lần ${ci + 1}/${totalChunks}`;
-    if (seq === "L' U' L U" && totalChunks > 1) return `Nhịp Trái · Lần ${ci + 1}/${totalChunks}`;
-    return known;
-  }
-  return totalChunks > 1 ? `Nhịp ${ci + 1}/${totalChunks}` : `Nhịp tay (${tokens.length} nước)`;
+function detectRhythm(tokens) {
+  return CORE_RHYTHMS[tokens.join(' ')] ?? null;
 }
 
 function pillHTML(tok, i) {
@@ -1485,25 +1463,55 @@ function pillHTML(tok, i) {
 
 function chunkedPills(block, first, si, bi, beats, meta) {
   let at = 0;
-  return block.chunks.map((len, ci) => {
-    const start = first + at;
+  const slices = block.chunks.map(len => {
     const moves = block.moves.slice(at, at + len);
-    const label = beatLabel(moves, ci, block.chunks.length);
-    const isRot = moves.every(tok => MOVE_VI[tok].isRotation);
+    const offset = at;
+    at += len;
+    return { offset, len, moves, rhythm: detectRhythm(moves) };
+  });
+  const rhythmTotals = {};
+  for (const s of slices) if (s.rhythm) rhythmTotals[s.rhythm.kind] = (rhythmTotals[s.rhythm.kind] || 0) + 1;
+  const rhythmSeen = {};
+
+  return slices.map((s, ci) => {
+    const start = first + s.offset;
+    const isRot = s.moves.every(tok => MOVE_VI[tok].isRotation);
+    let label = '';
+    if (s.rhythm) {
+      rhythmSeen[s.rhythm.kind] = (rhythmSeen[s.rhythm.kind] || 0) + 1;
+      const totalOfKind = rhythmTotals[s.rhythm.kind];
+      label = totalOfKind > 1
+        ? `${s.rhythm.name} (${rhythmSeen[s.rhythm.kind]}/${totalOfKind})`
+        : s.rhythm.name;
+    }
     const beatIndex = beats.length;
-    beats.push({ bi: beatIndex, si, blockIndex: bi, ci, start, end: start + len, len, label, moves, isRot });
-    const pills = moves.map((tok, k) => {
-      meta.push({ si, bi, offset: at + k, beatIndex, beatOffset: k });
+    beats.push({
+      bi: beatIndex,
+      si,
+      blockIndex: bi,
+      ci,
+      start,
+      end: start + s.len,
+      len: s.len,
+      rhythm: s.rhythm,
+      label,
+      moves: s.moves,
+      isRot,
+    });
+    const pills = s.moves.map((tok, k) => {
+      meta.push({ si, bi, offset: s.offset + k, beatIndex, beatOffset: k });
       return pillHTML(tok, start + k);
     }).join('');
-    at += len;
-    return `<div class="move-chunk${isRot ? ' is-rot' : ''}" data-beat="${beatIndex}">
-      <div class="beat-head">
-        <span class="beat-title">${isRot ? '' : '🎵 '}${esc(label)}${len > 1 ? ` · ${len} nước` : ''}</span>
-        <button type="button" class="beat-play" data-beat-play="${beatIndex}" title="Chạy riêng nhịp này">▶ Nhịp</button>
-      </div>
-      <div class="beat-pills">${pills}</div>
-    </div>`;
+    if (s.rhythm) {
+      return `<div class="move-chunk is-rhythm rhythm-${s.rhythm.kind}" data-beat="${beatIndex}" data-rhythm="${s.rhythm.kind}">
+        <div class="beat-head">
+          <span class="beat-title">${s.rhythm.icon} ${esc(label)}</span>
+          <button type="button" class="beat-play" data-beat-play="${beatIndex}" title="Chạy riêng ${esc(label)}">▶ Chạy nhịp</button>
+        </div>
+        <div class="beat-pills">${pills}</div>
+      </div>`;
+    }
+    return `<span class="move-chunk${isRot ? ' is-rot' : ''}" data-beat="${beatIndex}">${pills}</span>`;
   }).join('');
 }
 
@@ -1602,12 +1610,15 @@ function renderPrint(sol) {
       <p>${esc(stage.summary)}</p>
       ${stage.blocks.map(block => {
         let at = 0;
-        const beatsHtml = block.chunks.map((len, ci) => {
+        const beatsHtml = block.chunks.map(len => {
           const slice = block.moves.slice(at, at + len);
           at += len;
-          const label = beatLabel(slice, ci, block.chunks.length);
-          return `<div class="print-beat"><strong>${esc(label)}:</strong> ${slice.map(tok => `<span>${esc(MOVE_VI[tok].short)} <code class="m-code">${esc(tok)}</code></span>`).join(' · ')}</div>`;
-        }).join('');
+          const rhythm = detectRhythm(slice);
+          const movesHtml = slice.map(tok => `<span>${esc(MOVE_VI[tok].short)} <code class="m-code">${esc(tok)}</code></span>`).join(' · ');
+          return rhythm
+            ? `<div class="print-beat is-rhythm"><strong>[${esc(rhythm.name)}]</strong> ${movesHtml}</div>`
+            : `<span class="print-beat">${movesHtml}</span>`;
+        }).join(' · ');
         return `<div class="print-card">
           <strong>${esc(block.title)}</strong> · ${esc(block.formulaName)}
           <p>${esc(block.why)}</p>
@@ -1767,7 +1778,11 @@ function drawPlayer(redraw = true) {
   $('p-beat-play').disabled = !curBeat;
   $('p-beat-next').disabled = !curBeat;
   $('p-beat-play').textContent = curBeat
-    ? (curBeat.isRot ? '🔄 Đổi cách cầm' : `🎵 1 nhịp (${curBeat.end - step} nước)`)
+    ? (curBeat.rhythm
+        ? `${curBeat.rhythm.icon} ${curBeat.rhythm.name}`
+        : curBeat.isRot
+          ? '🔄 Đổi cách cầm'
+          : `▶ Cụm (${curBeat.end - step} nước)`)
     : '🎵 Hết nhịp';
   const explain = $('p-explain');
   explain.classList.toggle('finished', !tok && !sol.repair);
@@ -1780,19 +1795,22 @@ function drawPlayer(redraw = true) {
       return;
     }
     explain.innerHTML = `<span class="exp-move"><span class="now-badge">XONG ✓</span><strong>Cả sáu mặt đã đồng màu!</strong></span>
-      <span>Bạn vừa đi hết ${sol.stages.length} chặng (${beats.length} nhịp tay) của ${METHOD_NAMES[method]}. Bấm “⏮ Về đầu” để luyện lại trên khối thật.</span>`;
+      <span>Bạn vừa đi hết ${sol.stages.length} chặng của ${METHOD_NAMES[method]}. Bấm “⏮ Về đầu” để luyện lại trên khối thật.</span>`;
     return;
   }
   const stage = sol.stages[at.si];
   const block = stage.blocks[at.bi];
   const info = MOVE_VI[tok];
   const note = block.moveNotes[at.offset];
-  const beatStrip = curBeat.len > 1
+  const beatStrip = curBeat.rhythm
     ? `<div class="exp-beat">${curBeat.moves.map((m, k) => `<span class="exp-beat-tok${k < at.beatOffset ? ' done' : k === at.beatOffset ? ' curr' : ''}">${esc(MOVE_VI[m].short)}</span>`).join('')}</div>`
+    : '';
+  const rhythmTag = curBeat.rhythm
+    ? `<span class="tag ${curBeat.rhythm.kind === 'sledge' ? 'warn' : curBeat.rhythm.kind === 'reverse' ? 'purp' : 'good'}">${curBeat.rhythm.icon} ${esc(curBeat.label)}</span>`
     : '';
   explain.innerHTML = `<div class="exp-tags">
       <span class="tag info">${esc(stage.guideStep.label)}</span>
-      <span class="tag good">${curBeat.isRot ? '' : '🎵 '}${esc(curBeat.label)}</span>
+      ${rhythmTag}
       <span class="tag purp">🧩 ${esc(block.formulaName)}</span>
     </div>
     ${beatStrip}
@@ -1800,7 +1818,7 @@ function drawPlayer(redraw = true) {
     ${info.isRotation ? '<span class="regrip-banner">🔄 Đổi cách cầm: xoay cả khối trong tay, không vặn lớp nào.</span>' : ''}
     <span class="exp-move"><span class="now-badge">Động tác ${step + 1}/${total}</span><strong>${esc(info.full)}</strong><span class="m-code">${esc(tok)}</span></span>
     ${note && note !== info.full ? `<span class="now-note">${esc(note)}</span>` : ''}
-    <span class="small-muted">Nước ${at.beatOffset + 1}/${curBeat.len} của nhịp · ${at.offset + 1}/${block.moves.length} trong “${esc(block.title)}”</span>
+    <span class="small-muted">${curBeat.rhythm ? `${esc(curBeat.rhythm.name)} (${at.beatOffset + 1}/4) · ` : ''}Nước ${at.offset + 1}/${block.moves.length} trong “${esc(block.title)}”</span>
     <span class="exp-why">${esc(block.why)}</span>`;
 }
 
