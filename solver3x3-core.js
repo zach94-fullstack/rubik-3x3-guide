@@ -378,7 +378,9 @@
       const parityOk = (edges.swaps + corners.swaps) % 2 === 0;
       return invalid(
         'corner_twist',
-        'Tổng độ xoắn góc không hợp lệ, tương đương xoắn riêng 1 góc tại chỗ. Hãy kiểm tra hướng tô ba ô của từng góc.',
+        parityOk
+          ? 'Tổng độ xoắn góc không hợp lệ, tương đương xoắn riêng 1 góc tại chỗ. Hãy kiểm tra hướng tô ba ô của từng góc.'
+          : 'Tổng độ xoắn góc không hợp lệ VÀ hoán vị các viên cũng bị lẻ (tương đương vừa có góc bị xoắn, vừa có 2 viên bị đổi chỗ hoặc tô nhầm). Không thể sửa chỉ bằng cách vặn 1 góc — hãy kiểm tra lại 6 mặt trên khối 3D.',
         { sum: corners.orientation, repairableCornerTwist: parityOk },
       );
     }
