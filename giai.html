@@ -329,8 +329,33 @@
   .grip { font-size: 15px; margin: 6px 0 4px; }
   .why { font-size: 15.5px; margin: 0 0 8px; }
 
-  .move-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .move-chunk { display: inline-flex; flex-wrap: wrap; gap: 5px; padding: 4px 6px; border-radius: 8px; background: var(--background); border: 1px solid var(--border); }
+  .move-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+  .move-chunk {
+    display: inline-flex; flex-direction: column; gap: 6px; padding: 7px 9px;
+    border-radius: 10px; background: var(--background); border: 1.5px solid var(--border);
+    max-width: 100%;
+  }
+  .move-chunk.is-rot { border-style: dashed; border-color: var(--purp-bd); }
+  .move-chunk.is-current { border-color: #2563eb; background: var(--info-bg); box-shadow: inset 0 0 0 1px #2563eb; }
+  .move-chunk.is-done { border-color: var(--good-bd); background: var(--good-bg); }
+  .beat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .beat-title { font-size: 13.5px; font-weight: 800; color: var(--muted-foreground); line-height: 1.25; }
+  .move-chunk.is-current .beat-title { color: var(--info-fg); }
+  .move-chunk.is-done .beat-title { color: var(--good-fg); }
+  .beat-play {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--card); color: var(--foreground); font: inherit; font-size: 13.5px; font-weight: 750;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .beat-play:hover { background: var(--accent); color: var(--accent-foreground); }
+  .beat-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .beat-controls { justify-content: center; gap: 6px; }
+  .exp-beat { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13.5px; }
+  .exp-beat-tok { padding: 1px 6px; border-radius: 5px; background: var(--background); border: 1px solid var(--border); font-weight: 700; }
+  .exp-beat-tok.done { background: var(--good-bg); border-color: var(--good-bd); color: var(--good-fg); }
+  .exp-beat-tok.curr { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+  .print-beat { margin: 2pt 0; }
   .m-pill {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 6px;
     background: var(--background); border: 1px solid var(--border); color: var(--foreground);
@@ -445,28 +470,34 @@
     .results-layout { gap: 12px; }
     .player {
       position: sticky; top: var(--header-height); z-index: 25;
-      padding: 8px 10px; gap: 6px; border-radius: 12px;
+      padding: 6px 8px; gap: 4px; border-radius: 12px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
     }
-    .player-head { gap: 4px; }
-    .player-count { font-size: 14.5px; }
+    .player-head { gap: 4px; flex-wrap: nowrap; }
+    .player-head #p-method { display: none; }
+    .player-count { font-size: 14px; white-space: nowrap; }
     .player-stage {
-      display: grid; grid-template-columns: 112px minmax(0, 1fr);
-      gap: 8px; align-items: start;
+      display: grid; grid-template-columns: 98px minmax(0, 1fr);
+      gap: 7px; align-items: start;
     }
-    .player .cube3d-canvas { width: 112px; }
+    .player .cube3d-canvas { width: 98px; }
     .player .camera-bar { margin-top: 2px; gap: 4px; }
     .player .view-badge { display: none; }
-    .player .reset-camera { font-size: 13.5px; padding: 4px 8px; width: 100%; }
+    .player .reset-camera { font-size: 13.5px; padding: 2px 6px; width: 100%; }
     .now-action {
-      padding: 7px 9px; font-size: 13.5px; line-height: 1.35; gap: 4px;
-      max-height: 138px; overflow-y: auto;
+      padding: 6px 8px; font-size: 13.5px; line-height: 1.32; gap: 3px;
+      max-height: 102px; overflow-y: auto;
     }
-    .exp-move { font-size: 14.5px; gap: 5px; }
+    .exp-move { font-size: 14px; gap: 4px; }
     .player-controls {
-      display: grid; grid-template-columns: 44px 1fr 1.25fr 1fr 44px; gap: 5px;
+      display: grid; grid-template-columns: 44px 1fr 1.2fr 1fr 44px; gap: 4px;
     }
-    .player-controls .btn { width: 100%; padding: 4px 4px; font-size: 14px; }
+    .player-controls .btn { width: 100%; padding: 4px 3px; font-size: 13.5px; white-space: nowrap; }
+    .beat-controls {
+      display: grid; grid-template-columns: 44px 1.55fr 1fr; gap: 4px;
+    }
+    .beat-controls .btn { width: 100%; padding: 4px 4px; font-size: 13.5px; white-space: nowrap; }
+    .move-chunk { width: 100%; }
     .player-kb-hint { display: none; }
     .stage-card { padding: 10px; }
     .stage-titles h3 { font-size: 16.5px; }
@@ -607,6 +638,7 @@
           <aside class="card player" id="player" aria-label="Phát lời giải 3D từng động tác">
             <div class="player-head">
               <span class="tag info" id="p-method"></span>
+              <span class="tag good" id="p-beat-cnt">Nhịp 0 / 0</span>
               <strong class="player-count" id="p-cnt">Động tác 0 / 0</strong>
             </div>
             <div class="player-stage">
@@ -619,6 +651,11 @@
               <button class="btn sm primary" id="p-play">▶ Tự chạy</button>
               <button class="btn sm" id="p-next">Tiếp ▶</button>
               <button class="btn sm" id="p-last" title="Cuối">⏭<span class="mobile-sr"> Cuối</span></button>
+            </div>
+            <div class="btn-row beat-controls">
+              <button type="button" class="btn sm" id="p-beat-prev" title="Về đầu nhịp trước">⏮<span class="mobile-sr"> Nhịp trước</span></button>
+              <button type="button" class="btn sm good-btn" id="p-beat-play">🎵 Chạy 1 nhịp</button>
+              <button type="button" class="btn sm" id="p-beat-next" title="Sang nhịp tiếp theo">Nhịp tiếp ⏭</button>
             </div>
             <span class="small-muted player-kb-hint">Phím tắt: ← → lùi/tiếp · Space tự chạy · R về góc chuẩn · W A S D xoay góc nhìn.</span>
           </aside>
@@ -1399,17 +1436,74 @@ for (const [id, value] of [['m-off', false], ['m-on', true]]) {
   };
 }
 
+const KNOWN_BEATS = {
+  "R U R' U'": 'Nhịp Phải (Lên–Sang–Xuống–Về)',
+  "L' U' L U": 'Nhịp Trái (Lên–Sang–Xuống–Về)',
+  "U R U' R'": 'Đẩy & Nhấc Phải',
+  "U' F' U F": 'Chốt mặt Trước (Phải)',
+  "U' L' U L": 'Đẩy & Nhấc Trái',
+  "U F U' F'": 'Chốt mặt Trước (Trái)',
+  "R' F R F'": 'Búa tạ (Sledge)',
+  "R U R' U": 'Mở Sune',
+  "R U2 R'": 'Khép Sune',
+  "R U2 R' U'": 'Mở Anti-Sune',
+  "R U' R'": 'Gấp / Chèn Phải',
+  "R U R'": 'Nhấc / Chèn Phải',
+  "R' U' R": 'Nhấc góc Phải',
+  "F' U' F": 'Chèn Trước',
+  "F' U F": 'Tách / Chèn Trước',
+  "F' U2 F": 'Lật góc Trước',
+  "U R U' L'": 'Niklas · Nửa 1',
+  "U R' U' L": 'Niklas · Nửa 2',
+  "L' U' L": 'Nhấc / Chèn Trái',
+};
+
+function beatLabel(tokens, ci, totalChunks) {
+  const seq = tokens.join(' ');
+  if (tokens.every(t => MOVE_VI[t]?.isRotation)) return '🔄 Đổi cách cầm';
+  if (tokens.length === 1) {
+    const t = tokens[0];
+    if (t === 'F' || t === 'f') return 'Mở Trước';
+    if (t === "F'" || t === "f'") return 'Đóng Trước';
+    if (t[0] === 'U') return 'Căn tầng Trên';
+    if (t[0] === 'D') return 'Căn tầng Đáy';
+    return MOVE_VI[t]?.short ?? `Nhịp ${ci + 1}`;
+  }
+  const known = KNOWN_BEATS[seq];
+  if (known) {
+    if (seq === "R U R' U'" && totalChunks > 1) return `Nhịp Phải · Lần ${ci + 1}/${totalChunks}`;
+    if (seq === "L' U' L U" && totalChunks > 1) return `Nhịp Trái · Lần ${ci + 1}/${totalChunks}`;
+    return known;
+  }
+  return totalChunks > 1 ? `Nhịp ${ci + 1}/${totalChunks}` : `Nhịp tay (${tokens.length} nước)`;
+}
+
 function pillHTML(tok, i) {
   const info = MOVE_VI[tok];
   return `<button type="button" class="m-pill${info.isRotation ? ' rot' : ''}" data-i="${i}" title="Động tác ${i + 1} · ${esc(info.full)}"><span>${esc(info.short)}</span><span class="m-code">${esc(tok)}</span></button>`;
 }
 
-function chunkedPills(block, first) {
+function chunkedPills(block, first, si, bi, beats, meta) {
   let at = 0;
-  return block.chunks.map(len => {
-    const pills = block.moves.slice(at, at + len).map((tok, k) => pillHTML(tok, first + at + k)).join('');
+  return block.chunks.map((len, ci) => {
+    const start = first + at;
+    const moves = block.moves.slice(at, at + len);
+    const label = beatLabel(moves, ci, block.chunks.length);
+    const isRot = moves.every(tok => MOVE_VI[tok].isRotation);
+    const beatIndex = beats.length;
+    beats.push({ bi: beatIndex, si, blockIndex: bi, ci, start, end: start + len, len, label, moves, isRot });
+    const pills = moves.map((tok, k) => {
+      meta.push({ si, bi, offset: at + k, beatIndex, beatOffset: k });
+      return pillHTML(tok, start + k);
+    }).join('');
     at += len;
-    return `<span class="move-chunk">${pills}</span>`;
+    return `<div class="move-chunk${isRot ? ' is-rot' : ''}" data-beat="${beatIndex}">
+      <div class="beat-head">
+        <span class="beat-title">${isRot ? '' : '🎵 '}${esc(label)}${len > 1 ? ` · ${len} nước` : ''}</span>
+        <button type="button" class="beat-play" data-beat-play="${beatIndex}" title="Chạy riêng nhịp này">▶ Nhịp</button>
+      </div>
+      <div class="beat-pills">${pills}</div>
+    </div>`;
   }).join('');
 }
 
@@ -1417,12 +1511,13 @@ const lessonHref = guideStep => `./index.html#${guideStep.track}-${guideStep.ste
 
 function renderSolution(sol) {
   const meta = [];
+  const beats = [];
   let index = 0;
   $('stages').innerHTML = sol.stages.map((stage, si) => {
     const first = index;
     const blocks = stage.blocks.map((block, bi) => {
       const start = index;
-      block.moves.forEach((_, offset) => meta.push({ si, bi, offset }));
+      const chunksHTML = chunkedPills(block, start, si, bi, beats, meta);
       index += block.moves.length;
       const rotation = block.moves.every(tok => MOVE_VI[tok].isRotation);
       return `<li class="block-card${rotation ? ' rotation' : ''}" data-block="${si}-${bi}">
@@ -1433,7 +1528,7 @@ function renderSolution(sol) {
         </div>
         <p class="grip"><strong>Cầm lúc đầu</strong> · ${esc(block.grip)}</p>
         <p class="why">${esc(block.why)}</p>
-        <div class="move-strip">${chunkedPills(block, start)}</div>
+        <div class="move-strip">${chunksHTML}</div>
       </li>`;
     }).join('');
     return `<article class="stage-card" data-stage="${si}" aria-labelledby="stage-title-${si}">
@@ -1464,7 +1559,7 @@ function renderSolution(sol) {
       <p class="stage-summary">${esc(sol.repair.instruction)}</p>
     </article>` : '');
   renderPrint(sol);
-  loadPlayer(sol, meta);
+  loadPlayer(sol, meta, beats);
 }
 
 $('stages').addEventListener('click', event => {
@@ -1473,6 +1568,12 @@ $('stages').addEventListener('click', event => {
     seekPlayer(Number(seek.dataset.seek));
     revealPlayer();
     togglePlay();
+    return;
+  }
+  const beatBtn = event.target.closest('[data-beat-play]');
+  if (beatBtn) {
+    playBeat(Number(beatBtn.dataset.beatPlay), true);
+    revealPlayer();
     return;
   }
   const pill = event.target.closest('button.m-pill');
@@ -1499,11 +1600,20 @@ function renderPrint(sol) {
     ${sol.stages.map((stage, si) => `<article>
       <h2>${si + 1}. ${esc(stage.guideStep.label)}</h2>
       <p>${esc(stage.summary)}</p>
-      ${stage.blocks.map(block => `<div class="print-card">
-        <strong>${esc(block.title)}</strong> · ${esc(block.formulaName)}
-        <p>${esc(block.why)}</p>
-        <div class="print-moves">${block.moves.map(tok => `<span>${esc(MOVE_VI[tok].short)} <code class="m-code">${esc(tok)}</code></span>`).join(' · ')}</div>
-      </div>`).join('')}
+      ${stage.blocks.map(block => {
+        let at = 0;
+        const beatsHtml = block.chunks.map((len, ci) => {
+          const slice = block.moves.slice(at, at + len);
+          at += len;
+          const label = beatLabel(slice, ci, block.chunks.length);
+          return `<div class="print-beat"><strong>${esc(label)}:</strong> ${slice.map(tok => `<span>${esc(MOVE_VI[tok].short)} <code class="m-code">${esc(tok)}</code></span>`).join(' · ')}</div>`;
+        }).join('');
+        return `<div class="print-card">
+          <strong>${esc(block.title)}</strong> · ${esc(block.formulaName)}
+          <p>${esc(block.why)}</p>
+          <div class="print-moves">${beatsHtml}</div>
+        </div>`;
+      }).join('')}
     </article>`).join('')}${sol.repair ? `<article>
       <h2>Bước cuối (chỉnh tay) · ${esc(sol.repair.title)}</h2>
       <p>${esc(sol.repair.instruction)}</p>
@@ -1515,16 +1625,18 @@ $('edit-btn').onclick = () => {
   $('painter').scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
 };
 
-const player = { sol: null, meta: [], frames: [], step: 0, playing: false, timer: 0, pending: null, pills: [] };
+const player = { sol: null, meta: [], beats: [], frames: [], step: 0, playing: false, stopAt: null, timer: 0, pending: null, pills: [], beatEls: [] };
 
-function loadPlayer(sol, meta) {
+function loadPlayer(sol, meta, beats) {
   stopPlayer();
   player.sol = sol;
   player.meta = meta;
+  player.beats = beats;
   player.frames = [startState.slice()];
   for (const tok of sol.allMoves) player.frames.push(applyMove(player.frames.at(-1).slice(), tok));
   player.step = 0;
   player.pills = [...$('stages').querySelectorAll('button.m-pill')];
+  player.beatEls = [...$('stages').querySelectorAll('.move-chunk')];
   $('p-method').textContent = METHOD_NAMES[method];
   drawPlayer();
 }
@@ -1538,6 +1650,7 @@ function settle() {
 
 function stopPlayer() {
   player.playing = false;
+  player.stopAt = null;
   clearTimeout(player.timer);
   $('p-play').textContent = '▶ Tự chạy';
   if (player.pending) {
@@ -1559,8 +1672,9 @@ function turn(dir) {
     player.step = target;
     drawPlayer();
     if (!player.playing) return;
-    if (player.step === sol.allMoves.length) stopPlayer();
-    else player.timer = setTimeout(() => turn(1), prefs.animSpeed === 'fast' ? 220 : 380);
+    const limit = player.stopAt ?? sol.allMoves.length;
+    if (player.step >= limit) stopPlayer();
+    else player.timer = setTimeout(() => turn(1), prefs.animSpeed === 'fast' ? 200 : 340);
   });
 }
 
@@ -1574,19 +1688,52 @@ function togglePlay() {
   if (player.playing) return stopPlayer();
   if (player.step === player.sol.allMoves.length) seekPlayer(0);
   player.playing = true;
+  player.stopAt = null;
   $('p-play').textContent = '⏸ Dừng';
   turn(1);
 }
 
+function playBeat(beatIndex, fromStart = false) {
+  const beat = player.beats[beatIndex];
+  if (!beat) return;
+  stopPlayer();
+  if (fromStart || player.step < beat.start || player.step >= beat.end) {
+    player.step = beat.start;
+    drawPlayer();
+  }
+  player.playing = true;
+  player.stopAt = beat.end;
+  $('p-play').textContent = '⏸ Dừng';
+  turn(1);
+}
+
+function jumpBeat(dir) {
+  const { beats, step, meta } = player;
+  if (!beats.length) return;
+  if (dir < 0) {
+    const at = meta[step];
+    if (!at) return seekPlayer(beats.at(-1).start);
+    const cur = beats[at.beatIndex];
+    if (step > cur.start) return seekPlayer(cur.start);
+    if (at.beatIndex > 0) return seekPlayer(beats[at.beatIndex - 1].start);
+    return seekPlayer(0);
+  }
+  const at = meta[step];
+  if (!at) return;
+  const next = beats[at.beatIndex + 1];
+  seekPlayer(next ? next.start : player.sol.allMoves.length);
+}
+
 function movePlayer(dir) {
   player.playing = false;
+  player.stopAt = null;
   clearTimeout(player.timer);
   $('p-play').textContent = '▶ Tự chạy';
   turn(dir);
 }
 
 function drawPlayer(redraw = true) {
-  const { sol, meta, frames, step } = player;
+  const { sol, meta, beats, frames, step } = player;
   const total = sol.allMoves.length;
   const tok = sol.allMoves[step];
   if (redraw) playerCube.setState(frames[step], { nextMove: tok });
@@ -1597,16 +1744,31 @@ function drawPlayer(redraw = true) {
     else pill.removeAttribute('aria-current');
   });
   const at = meta[step];
+  const curBeat = at ? beats[at.beatIndex] : null;
+  player.beatEls.forEach((el, bi) => {
+    const b = beats[bi];
+    el.classList.toggle('is-current', at?.beatIndex === bi);
+    el.classList.toggle('is-done', b.end <= step);
+  });
   for (const card of $('stages').querySelectorAll('.stage-card')) {
     card.classList.toggle('is-current', card.id === 'repair-step-card' ? !tok : Number(card.dataset.stage) === at?.si);
   }
   for (const card of $('stages').querySelectorAll('.block-card')) card.classList.toggle('is-current', card.dataset.block === (at ? `${at.si}-${at.bi}` : ''));
   $('p-cnt').textContent = `Động tác ${step} / ${total}`;
+  $('p-beat-cnt').textContent = beats.length
+    ? (curBeat ? `Nhịp ${curBeat.bi + 1} / ${beats.length}` : `Xong ${beats.length} / ${beats.length} nhịp`)
+    : '0 nhịp';
   $('p-first').disabled = step === 0;
   $('p-prev').disabled = step === 0;
   $('p-play').disabled = total === 0;
   $('p-next').disabled = !tok;
   $('p-last').disabled = !tok;
+  $('p-beat-prev').disabled = step === 0;
+  $('p-beat-play').disabled = !curBeat;
+  $('p-beat-next').disabled = !curBeat;
+  $('p-beat-play').textContent = curBeat
+    ? (curBeat.isRot ? '🔄 Đổi cách cầm' : `🎵 1 nhịp (${curBeat.end - step} nước)`)
+    : '🎵 Hết nhịp';
   const explain = $('p-explain');
   explain.classList.toggle('finished', !tok && !sol.repair);
   explain.classList.toggle('repair-end', !tok && !!sol.repair);
@@ -1618,22 +1780,27 @@ function drawPlayer(redraw = true) {
       return;
     }
     explain.innerHTML = `<span class="exp-move"><span class="now-badge">XONG ✓</span><strong>Cả sáu mặt đã đồng màu!</strong></span>
-      <span>Bạn vừa đi hết ${sol.stages.length} chặng của ${METHOD_NAMES[method]}. Bấm “⏮ Về đầu” để luyện lại trên khối thật.</span>`;
+      <span>Bạn vừa đi hết ${sol.stages.length} chặng (${beats.length} nhịp tay) của ${METHOD_NAMES[method]}. Bấm “⏮ Về đầu” để luyện lại trên khối thật.</span>`;
     return;
   }
   const stage = sol.stages[at.si];
   const block = stage.blocks[at.bi];
   const info = MOVE_VI[tok];
   const note = block.moveNotes[at.offset];
+  const beatStrip = curBeat.len > 1
+    ? `<div class="exp-beat">${curBeat.moves.map((m, k) => `<span class="exp-beat-tok${k < at.beatOffset ? ' done' : k === at.beatOffset ? ' curr' : ''}">${esc(MOVE_VI[m].short)}</span>`).join('')}</div>`
+    : '';
   explain.innerHTML = `<div class="exp-tags">
       <span class="tag info">${esc(stage.guideStep.label)}</span>
+      <span class="tag good">${curBeat.isRot ? '' : '🎵 '}${esc(curBeat.label)}</span>
       <span class="tag purp">🧩 ${esc(block.formulaName)}</span>
     </div>
+    ${beatStrip}
     <span><strong>Cầm lúc đầu</strong> · ${esc(block.grip)}</span>
     ${info.isRotation ? '<span class="regrip-banner">🔄 Đổi cách cầm: xoay cả khối trong tay, không vặn lớp nào.</span>' : ''}
     <span class="exp-move"><span class="now-badge">Động tác ${step + 1}/${total}</span><strong>${esc(info.full)}</strong><span class="m-code">${esc(tok)}</span></span>
     ${note && note !== info.full ? `<span class="now-note">${esc(note)}</span>` : ''}
-    <span class="small-muted">Nước ${at.offset + 1}/${block.moves.length} của “${esc(block.title)}”</span>
+    <span class="small-muted">Nước ${at.beatOffset + 1}/${curBeat.len} của nhịp · ${at.offset + 1}/${block.moves.length} trong “${esc(block.title)}”</span>
     <span class="exp-why">${esc(block.why)}</span>`;
 }
 
@@ -1642,6 +1809,12 @@ $('p-prev').onclick = () => movePlayer(-1);
 $('p-next').onclick = () => movePlayer(1);
 $('p-last').onclick = () => seekPlayer(player.sol.allMoves.length);
 $('p-play').onclick = togglePlay;
+$('p-beat-prev').onclick = () => jumpBeat(-1);
+$('p-beat-play').onclick = () => {
+  const at = player.meta[player.step];
+  if (at) playBeat(at.beatIndex, false);
+};
+$('p-beat-next').onclick = () => jumpBeat(1);
 
 function renderPreferences() {
   document.documentElement.dataset.theme = prefs.theme;
