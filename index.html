@@ -1205,6 +1205,7 @@
   #track-switch .active { background: var(--primary); color: var(--primary-foreground); }
   #practice-toggle { color: var(--info-fg); border-color: var(--info-bd); }
   #practice-toggle[aria-pressed="true"] { background: var(--info-bg); box-shadow: inset 0 0 0 1px var(--info-fg); }
+  #solver-link { min-height: 44px; color: var(--good-fg); border-color: var(--good-bd); text-decoration: none; }
   #track-chooser { display: grid; gap: 10px; }
   #track-chooser .choice-card { text-align: left; align-items: start; padding: 14px; font-size: 16px; }
   #track-chooser strong { font-size: 18px; }
@@ -1307,7 +1308,16 @@
   @media (min-width: 981px) and (max-width: 1289px) {
     .brand h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
+  @media (min-width: 420px) {
+    #solver-link .solver-paint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (min-width: 420px) and (max-width: 1120px) {
+    #practice-toggle .practice-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
   @media (min-width: 981px) and (max-width: 1120px) {
+    #mode-all .wide-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (min-width: 981px) and (max-width: 1599px) {
     #track-switch .track-length { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
   @media (min-width: 1000px), (min-width: 768px) and (orientation: landscape) {
@@ -1389,7 +1399,8 @@
           <button class="seg-btn" data-switch="lbl" aria-pressed="false">🌱 Cơ bản<span class="track-length"> · 7 bước</span></button>
           <button class="seg-btn" data-switch="cfop" aria-pressed="false">🧭 Hiểu sâu<span class="track-length"> · 13 bước</span></button>
         </div>
-        <button class="btn sm" id="practice-toggle" aria-pressed="false" aria-controls="practice">🎯 Luyện nhận diện</button>
+        <button class="btn sm" id="practice-toggle" aria-pressed="false" aria-controls="practice">🎯 Luyện<span class="practice-more"> nhận diện</span></button>
+        <a class="btn sm" id="solver-link" href="./giai.html" title="Tô màu khối của bạn và xem lời giải">🎨 <span class="solver-paint">Tô màu &amp; </span>Giải</a>
       </div>
       <div class="controls-bar">
         <div class="seg-group" role="tablist" aria-label="Chế độ xem">
@@ -3218,7 +3229,20 @@ function restoreProgress() {
   if (saved?.theme === 'dark') state.theme = 'dark';
   state.showCodes = saved?.showCodes === true;
   if (legacy.length) writeProgress(state, [STEP_STORE, ALG_STORE]);
+  const link = stepLink();
+  if (link) {
+    state.activeTrack = link.track;
+    state.activeStepByTrack[link.track] = link.step;
+  }
   return state;
+}
+
+function stepLink() {
+  const match = /^#(lbl|cfop)-(\d+)$/.exec(location.hash);
+  if (!match) return null;
+  const [, track, number] = match;
+  const step = Number(number);
+  return TRACKS[track].phases.some(phase => phase.steps.some(s => s.n === step)) ? { track, step } : null;
 }
 
 let progress = restoreProgress();
@@ -7255,7 +7279,7 @@ function initBeginner() {
     stepsContainer.append(panel);
   }
   const chooser = document.getElementById('track-chooser');
-  chooser.hidden = !!readRecord(GUIDE_STORE) || progress.activeTrack !== 'lbl';
+  chooser.hidden = !!readRecord(GUIDE_STORE) || progress.activeTrack !== 'lbl' || !!stepLink();
   document.getElementById('chooser-close').onclick = () => switchTrack('lbl');
   document.querySelectorAll('[data-switch]').forEach(button => {
     button.onclick = () => switchTrack(button.dataset.switch);
@@ -7538,7 +7562,14 @@ showSolution.onclick = () => {
 initBeginner();
 
 renderTrack();
+if (stepLink()) writeProgress(progress);
 if (progress.viewMode === 'all') scrollToContent(currentPanel(), 'start', true);
+window.addEventListener('hashchange', () => {
+  const link = stepLink();
+  if (!link) return;
+  if (link.track !== progress.activeTrack) switchTrack(link.track);
+  goStep(link.step);
+});
 if (typeof ResizeObserver === 'function') {
   const layoutObserver = new ResizeObserver(updateStickyOffsets);
   layoutObserver.observe(topbar);
