@@ -167,8 +167,14 @@
   .card { background: var(--background); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
   .callout { border-radius: 10px; padding: 12px 14px; border: 1px solid var(--border); background: var(--background); font-size: 15px; }
   .callout.good { background: var(--good-bg); border-color: var(--good-bd); color: var(--good-fg); }
+  .callout.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
   .callout.bad { background: var(--bad-bg); border-color: var(--bad-bd); color: var(--bad-fg); }
   .callout.info { background: var(--info-bg); border-color: var(--info-bd); }
+  .repair-offer { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--bad-bd); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .repair-banner { margin-bottom: 12px; }
+  .stage-card.repair-card { background: var(--warn-bg); border-color: var(--warn-bd); }
+  .stage-card.repair-card .stage-num { background: var(--warn-fg); color: var(--background); }
+  .now-action.repair-end { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
   .callout .c-head { display: block; margin-bottom: 4px; }
   .small-muted { font-size: 14px; color: var(--muted-foreground); }
   .line-link {
@@ -468,6 +474,7 @@
       </div>
       <div class="callout good" id="solved-note" hidden></div>
       <div id="solution-area">
+        <div class="callout warn repair-banner" id="repair-banner" hidden></div>
         <p class="small-muted compare-note" id="compare-note"></p>
         <div class="method-tabs" id="method-tabs" role="tablist" aria-label="Chọn phương pháp giải">
           <button class="method-tab" role="tab" id="tab-lbl" data-method="lbl" aria-controls="solution-panel">
@@ -1065,7 +1072,9 @@ function refreshPainter() {
 
 function invalidate() {
   stopPlayer();
+  repairMode = false;
   results.hidden = true;
+  $('repair-banner').hidden = true;
   $('print-sheet').innerHTML = '';
   paintError.hidden = true;
   for (const el of net.querySelectorAll('.flag')) el.classList.remove('flag');
@@ -1131,8 +1140,16 @@ $('solved-btn').onclick = () => fillAll(Solver.solvedCube(), '🧩 Đã tô kh�
 $('clear-btn').onclick = () => fillAll(emptyCube(), '🗑️ Đã xóa 48 ô màu. 6 ô tâm vẫn được giữ nguyên.');
 
 function showError(check) {
-  paintError.innerHTML = `<strong class="c-head">⚠️ Chưa giải được khối này</strong>${esc(check.message)}`;
+  const offer = check.code === 'corner_twist' && check.details?.repairableCornerTwist
+    ? `<div class="repair-offer">
+        <p>Nếu bạn đã soi kỹ khối 3D và chắc chắn khối thật đang bị <strong>vặn 1 viên góc</strong>, bạn vẫn có thể giải bình thường tới bước cuối (đúng 51/54 ô) rồi dùng tay vặn nhẹ riêng viên góc cuối cùng:</p>
+        <button type="button" class="btn sm primary" id="repair-twist-btn">🔧 Khối thật bị vặn góc — Giải tới bước cuối để sửa góc cuối</button>
+      </div>`
+    : '';
+  paintError.innerHTML = `<strong class="c-head">⚠️ Chưa giải được khối này</strong>${esc(check.message)}${offer}`;
   paintError.hidden = false;
+  const repairBtn = $('repair-twist-btn');
+  if (repairBtn) repairBtn.onclick = () => solve({ repairCornerTwist: true });
   const cells = [check.details?.slot, check.details?.other].flat().filter(i => Number.isInteger(i));
   for (const i of cells) (cellButtons.get(i) ?? net.querySelector(`[data-i="${i}"]`))?.classList.add('flag');
 }
@@ -1141,17 +1158,37 @@ let solutions = null;
 let startState = null;
 let method = 'lbl';
 let allowM = false;
+let repairMode = false;
 const METHOD_NAMES = { lbl: '🌱 Cơ bản · LBL', cfop: '🧭 Nâng cao · CFOP-lite' };
 
 function cfopSolution(useM) {
-  solutions.cfop[useM] ??= Solver.solveCFOP(startState, { allowM: useM });
+  solutions.cfop[useM] ??= Solver.solveCFOP(startState, { allowM: useM, repairCornerTwist: repairMode });
   return solutions.cfop[useM];
 }
 const currentSolution = () => method === 'lbl' ? solutions.lbl : cfopSolution(allowM);
 const rotationCount = sol => sol.totalMoves - sol.faceTurns;
 
-function solve() {
+function solve({ repairCornerTwist = false } = {}) {
   invalidate();
+  repairMode = false;
+  if (repairCornerTwist) {
+    const lbl = Solver.solveLBL(stickers, { repairCornerTwist: true });
+    if (!lbl.ok) {
+      showError(lbl);
+      paintError.scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+      return;
+    }
+    repairMode = !!lbl.repair;
+    startState = Array.from(stickers);
+    solutions = { lbl, cfop: {} };
+    results.hidden = false;
+    $('solved-note').hidden = true;
+    $('solution-area').hidden = false;
+    $('print-btn').hidden = false;
+    renderMethod();
+    results.scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    return;
+  }
   const check = Solver.validatePaintedCube(stickers);
   if (!check.ok) {
     showError(check);
@@ -1169,16 +1206,26 @@ function solve() {
   else renderMethod();
   results.scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
 }
-$('solve-btn').onclick = solve;
+$('solve-btn').onclick = () => solve();
 
 function renderMethod() {
   const lbl = solutions.lbl, cfop = cfopSolution(allowM);
   document.querySelector('[data-count="lbl"]').textContent = lbl.faceTurns;
   document.querySelector('[data-count="cfop"]').textContent = cfop.faceTurns;
+  const banner = $('repair-banner');
+  banner.hidden = !repairMode;
+  if (repairMode) {
+    const cur = currentSolution();
+    banner.innerHTML = `<strong class="c-head">🔧 Chế độ sửa 1 viên góc bị vặn</strong>` +
+      `Đang giải theo đúng công thức trong tài liệu tới bước cuối để 51/54 ô khớp màu và chỉ còn duy nhất <strong>góc ${esc(cur.repair.slotName)} (${esc(cur.repair.colorNames)})</strong> bị lệch. ` +
+      `Ở tầng Vàng hình dạng mặt trên sẽ lệch đúng 1 góc này — cứ xoay theo từng động tác bên dưới, đến cuối dùng tay vặn nhẹ 1/3 vòng ${esc(cur.repair.directionText)} là xong!`;
+  }
   const saving = lbl.faceTurns - cfop.faceTurns;
-  $('compare-note').textContent = `Khối của bạn: LBL cần ${lbl.faceTurns} nước xoay (+${rotationCount(lbl)} lần đổi cách cầm), ` +
-    `CFOP-lite cần ${cfop.faceTurns} nước xoay (+${rotationCount(cfop)} lần đổi cách cầm)` +
-    (saving > 0 ? `, ngắn hơn ${saving} nước.` : '.') + ' Chọn cách giải bạn đã học:';
+  $('compare-note').textContent = repairMode && lbl.allMoves.length === 0
+    ? 'Khối của bạn đã đúng 19/20 viên — không cần xoay thêm công thức nào, chỉ cần vặn tay đúng 1 góc cuối bên dưới:'
+    : `Khối của bạn: LBL cần ${lbl.faceTurns} nước xoay (+${rotationCount(lbl)} lần đổi cách cầm), ` +
+      `CFOP-lite cần ${cfop.faceTurns} nước xoay (+${rotationCount(cfop)} lần đổi cách cầm)` +
+      (saving > 0 ? `, ngắn hơn ${saving} nước.` : '.') + ' Chọn cách giải bạn đã học:';
   for (const tab of document.querySelectorAll('[data-method]')) {
     const selected = tab.dataset.method === method;
     tab.setAttribute('aria-selected', selected);
@@ -1267,7 +1314,17 @@ function renderSolution(sol) {
       </div>
       <ol class="blocks">${blocks}</ol>
     </article>`;
-  }).join('');
+  }).join('') + (sol.repair ? `<article class="stage-card repair-card" id="repair-step-card" aria-labelledby="repair-step-title">
+      <header class="stage-head">
+        <span class="stage-num" aria-hidden="true">🔧</span>
+        <div class="stage-titles">
+          <span class="tag warn stage-label">Bước cuối · Chỉnh bằng tay</span>
+          <h3 id="repair-step-title">Vặn lại góc ${esc(sol.repair.slotName)} (${esc(sol.repair.colorNames)})</h3>
+        </div>
+        <span class="tag warn">1/3 vòng · ${esc(sol.repair.directionText)}</span>
+      </header>
+      <p class="stage-summary">${esc(sol.repair.instruction)}</p>
+    </article>` : '');
   renderPrint(sol);
   loadPlayer(sol, meta);
 }
@@ -1309,7 +1366,10 @@ function renderPrint(sol) {
         <p>${esc(block.why)}</p>
         <div class="print-moves">${block.moves.map(tok => `<span>${esc(MOVE_VI[tok].short)} <code class="m-code">${esc(tok)}</code></span>`).join(' · ')}</div>
       </div>`).join('')}
-    </article>`).join('')}`;
+    </article>`).join('')}${sol.repair ? `<article>
+      <h2>Bước cuối (vặn tay) · Vặn lại góc ${esc(sol.repair.slotName)} (${esc(sol.repair.colorNames)})</h2>
+      <p>${esc(sol.repair.instruction)}</p>
+    </article>` : ''}`;
 }
 $('print-btn').onclick = () => window.print();
 $('edit-btn').onclick = () => $('painter').scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
@@ -1396,16 +1456,25 @@ function drawPlayer(redraw = true) {
     else pill.removeAttribute('aria-current');
   });
   const at = meta[step];
-  for (const card of $('stages').querySelectorAll('.stage-card')) card.classList.toggle('is-current', Number(card.dataset.stage) === at?.si);
+  for (const card of $('stages').querySelectorAll('.stage-card')) {
+    card.classList.toggle('is-current', card.id === 'repair-step-card' ? !tok : Number(card.dataset.stage) === at?.si);
+  }
   for (const card of $('stages').querySelectorAll('.block-card')) card.classList.toggle('is-current', card.dataset.block === (at ? `${at.si}-${at.bi}` : ''));
   $('p-cnt').textContent = `Động tác ${step} / ${total}`;
   $('p-first').disabled = step === 0;
   $('p-prev').disabled = step === 0;
+  $('p-play').disabled = total === 0;
   $('p-next').disabled = !tok;
   $('p-last').disabled = !tok;
   const explain = $('p-explain');
-  explain.classList.toggle('finished', !tok);
+  explain.classList.toggle('finished', !tok && !sol.repair);
+  explain.classList.toggle('repair-end', !tok && !!sol.repair);
   if (!tok) {
+    if (sol.repair) {
+      explain.innerHTML = `<span class="exp-move"><span class="now-badge">🔧 VẶN GÓC CUỐI</span><strong>51/54 ô đã đúng — chỉ còn 1 góc ${esc(sol.repair.slotName)} bị vặn!</strong></span>
+        <span>${esc(sol.repair.instruction)}</span>`;
+      return;
+    }
     explain.innerHTML = `<span class="exp-move"><span class="now-badge">XONG ✓</span><strong>Cả sáu mặt đã đồng màu!</strong></span>
       <span>Bạn vừa đi hết ${sol.stages.length} chặng của ${METHOD_NAMES[method]}. Bấm “⏮ Về đầu” để luyện lại trên khối thật.</span>`;
     return;

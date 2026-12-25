@@ -374,12 +374,14 @@
         'Có số lẻ cạnh bị lật, tương đương lật riêng 1 cạnh. Hãy kiểm tra lại hai ô của từng cạnh.',
         { sum: edges.orientation },
       );
-    if (corners.orientation % 3)
+    if (corners.orientation % 3) {
+      const parityOk = (edges.swaps + corners.swaps) % 2 === 0;
       return invalid(
         'corner_twist',
         'Tổng độ xoắn góc không hợp lệ, tương đương xoắn riêng 1 góc tại chỗ. Hãy kiểm tra hướng tô ba ô của từng góc.',
-        { sum: corners.orientation },
+        { sum: corners.orientation, repairableCornerTwist: parityOk },
       );
+    }
     if ((edges.swaps + corners.swaps) % 2)
       return invalid(
         'parity',
@@ -881,8 +883,101 @@
       align(s, D_TURNS, isSolvedCube),
     );
   }
-  function solveLBL(stickers) {
+  function prepareCornerTwistRepair(stickers) {
     const valid = validatePaintedCube(stickers);
+    if (valid.ok) return { ok: true, state: valid.state, realState: null };
+    if (valid.code !== 'corner_twist' || !valid.details?.repairableCornerTwist) return valid;
+    const realState = Array.from(stickers);
+    const virtualState = realState.slice();
+    const wrongEdges = EDGES.filter((slot) => !matches(realState, slot));
+    const wrongCorners = CORNERS.filter((slot) => !matches(realState, slot));
+    const slot =
+      wrongEdges.length === 0 && wrongCorners.length === 1
+        ? wrongCorners[0]
+        : findPiece(realState, CORNERS, ['Y', 'G', 'R']);
+    const [a, b, c] = slot;
+    if (valid.details.sum % 3 === 1) {
+      virtualState[a] = realState[b];
+      virtualState[b] = realState[c];
+      virtualState[c] = realState[a];
+    } else {
+      virtualState[a] = realState[c];
+      virtualState[b] = realState[a];
+      virtualState[c] = realState[b];
+    }
+    const recheck = validatePaintedCube(virtualState);
+    if (!recheck.ok) return valid;
+    return { ok: true, state: recheck.state, realState };
+  }
+
+  function finalizeCornerTwistRepair(sol, realState, method) {
+    let finalReal = applyMoves(realState, sol.allMoves);
+    let twistedIdx = CORNERS.findIndex((slot) => !matches(finalReal, slot));
+    const regripMoves = [];
+    if (sol.allMoves.length > 0 && twistedIdx !== 0) {
+      if (twistedIdx >= 4) {
+        regripMoves.push('z2');
+        finalReal = applyMove(finalReal, 'z2');
+        twistedIdx = CORNERS.findIndex((slot) => !matches(finalReal, slot));
+      }
+      const yTurn = ['', 'y', 'y2', "y'"][twistedIdx];
+      if (yTurn) {
+        regripMoves.push(yTurn);
+        finalReal = applyMove(finalReal, yTurn);
+        twistedIdx = CORNERS.findIndex((slot) => !matches(finalReal, slot));
+      }
+    }
+    if (regripMoves.length) {
+      const beforeRegrip = applyMoves(realState, sol.allMoves);
+      const stepNum = method === 'lbl' ? 7 : 13;
+      const gStep = guide(method, stepNum, 'Đưa góc bị vặn lên trước mặt');
+      const block = {
+        guideStep: gStep,
+        title: 'Đưa góc bị vặn lên trước mặt',
+        formulaName: 'Đổi cách cầm',
+        grip: grip(beforeRegrip),
+        why: 'Xoay cả khối để đưa duy nhất viên góc bị vặn về góc Trên–Trước–Phải cho bạn dễ cầm và vặn lại bằng tay.',
+        moves: regripMoves.slice(),
+        chunks: [regripMoves.length],
+        moveNotes: regripMoves.map((tok) => MOVE_VI[tok].full),
+      };
+      sol.stages.push({
+        guideStep: gStep,
+        title: 'Đưa góc bị vặn lên trước mặt',
+        summary: 'Đưa duy nhất viên góc còn lệch về góc Trên–Trước–Phải để chuẩn bị vặn tay.',
+        moves: regripMoves.slice(),
+        blocks: [block],
+      });
+      sol.allMoves.push(...regripMoves);
+      sol.totalMoves += regripMoves.length;
+    }
+    const slot = CORNERS[twistedIdx];
+    const homeColors = home(finalReal, slot);
+    const actualColors = colorsAt(finalReal, slot);
+    const offset = actualColors.indexOf(homeColors[0]);
+    const direction = offset === 1 ? 'ccw' : 'cw';
+    const directionText =
+      direction === 'cw' ? 'thuận chiều kim đồng hồ (↻)' : 'ngược chiều kim đồng hồ (↺)';
+    const targetFace = slotName([slot[0]]);
+    const currentFace = slotName([slot[offset]]);
+    const topColor = color(homeColors[0]);
+    sol.alreadySolved = false;
+    sol.repair = {
+      type: 'corner_twist',
+      slot: slot.slice(),
+      slotName: slotName(slot),
+      colors: homeColors,
+      colorNames: names(homeColors),
+      direction,
+      directionText,
+      instruction: `Cầm chắc khối sao cho ${grip(finalReal)} Nhìn thẳng vào góc ${slotName(slot)} (${names(homeColors)}), dùng tay vặn nhẹ riêng viên góc này 1/3 vòng (120°) ${directionText} để ô ${topColor} từ mặt ${currentFace} khớp về mặt ${targetFace}.`,
+      finalRealState: finalReal,
+    };
+    return sol;
+  }
+
+  function solveLBL(stickers, { repairCornerTwist = false } = {}) {
+    const valid = repairCornerTwist ? prepareCornerTwistRepair(stickers) : validatePaintedCube(stickers);
     if (!valid.ok) return valid;
     const book = lesson(valid.state, 'lbl');
     whiteCross(book, true);
@@ -896,7 +991,8 @@
     book.stage(6, 'Khớp màu bên của cạnh trước, rồi đưa từng góc về đúng bộ ba tâm.');
     twistYellow(book);
     book.stage(7, 'Giữ nguyên mặt Trước và xoay từng góc Vàng tại Dưới–Trước–Phải.');
-    return book.finish();
+    const sol = book.finish();
+    return valid.realState ? finalizeCornerTwistRepair(sol, valid.realState, 'lbl') : sol;
   }
 
   // public/3x3/index.html — STUCK_CASES, readyPairs and F2L_1..3
@@ -1185,8 +1281,8 @@
       align(s, U_TURNS, isSolvedCube),
     );
   }
-  function solveCFOP(stickers, { allowM = false } = {}) {
-    const valid = validatePaintedCube(stickers);
+  function solveCFOP(stickers, { allowM = false, repairCornerTwist = false } = {}) {
+    const valid = repairCornerTwist ? prepareCornerTwistRepair(stickers) : validatePaintedCube(stickers);
     if (!valid.ok) return valid;
     const book = lesson(valid.state, 'cfop');
     whiteCross(book, false);
@@ -1196,7 +1292,8 @@
     book.stage(3, 'Lật cạnh rồi lật góc để hoàn thành mặt Vàng.');
     permuteLastLayer(book, allowM);
     book.stage(4, 'Xếp góc rồi đổi cạnh để từng hàng trên khớp với tâm bên.');
-    return book.finish();
+    const sol = book.finish();
+    return valid.realState ? finalizeCornerTwistRepair(sol, valid.realState, 'cfop') : sol;
   }
 
   const api = {
