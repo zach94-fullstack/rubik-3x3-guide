@@ -631,7 +631,7 @@
   </main>
 </div>
 
-<script src="./solver3x3-core.js?v=2"></script>
+<script src="./solver3x3-core.js?v=3"></script>
 <script>
 'use strict';
 const Solver = window.RubikSolver3x3;
@@ -1254,16 +1254,21 @@ $('solved-btn').onclick = () => fillAll(Solver.solvedCube(), '🧩 Đã tô kh�
 $('clear-btn').onclick = () => fillAll(emptyCube(), '🗑️ Đã xóa 48 ô màu. 6 ô tâm vẫn được giữ nguyên.');
 
 function showError(check) {
-  const offer = check.code === 'corner_twist' && check.details?.repairableCornerTwist
+  const onlyTwist = check.code === 'corner_twist' && check.details?.repairableCornerTwist;
+  const offer = check.details?.repairablePhysical
     ? `<div class="repair-offer">
-        <p>Nếu bạn đã soi kỹ khối 3D và chắc chắn khối thật đang bị <strong>vặn 1 viên góc</strong>, bạn vẫn có thể giải bình thường tới bước cuối (đúng 51/54 ô) rồi dùng tay vặn nhẹ riêng viên góc cuối cùng:</p>
-        <button type="button" class="btn sm primary" id="repair-twist-btn">🔧 Khối thật bị vặn góc — Giải tới bước cuối để sửa góc cuối</button>
+        <p>${onlyTwist
+          ? 'Nếu bạn đã soi kỹ khối 3D và chắc chắn khối thật đang bị <strong>vặn 1 viên góc</strong>, bạn vẫn có thể giải bình thường tới bước cuối (đúng 51/54 ô) rồi dùng tay vặn nhẹ riêng viên góc cuối cùng:'
+          : 'Nếu bạn đã soi kỹ khối 3D và chắc chắn khối thật <strong>từng bị bung ra rồi lắp lại sai mảnh</strong>, web vẫn có thể giải gọn toàn bộ 2 tầng dưới và dồn mảnh sai lên mặt Vàng để bạn tháo/vặn lại đúng vị trí ở bước cuối:'}</p>
+        <button type="button" class="btn sm primary" id="repair-twist-btn">${onlyTwist
+          ? '🔧 Khối thật bị vặn góc — Giải tới bước cuối để sửa góc cuối'
+          : '🔧 Khối thật bị lắp sai mảnh — Giải tới tầng cuối để lắp lại'}</button>
       </div>`
     : '';
   paintError.innerHTML = `<strong class="c-head">⚠️ Chưa giải được khối này</strong>${esc(check.message)}${offer}`;
   paintError.hidden = false;
   const repairBtn = $('repair-twist-btn');
-  if (repairBtn) repairBtn.onclick = () => solve({ repairCornerTwist: true });
+  if (repairBtn) repairBtn.onclick = () => solve({ repairPhysical: true });
   const cells = [check.details?.slot, check.details?.other].flat().filter(i => Number.isInteger(i));
   for (const i of cells) (cellButtons.get(i) ?? net.querySelector(`[data-i="${i}"]`))?.classList.add('flag');
 }
@@ -1276,17 +1281,17 @@ let repairMode = false;
 const METHOD_NAMES = { lbl: '🌱 Cơ bản · LBL', cfop: '🧭 Nâng cao · CFOP-lite' };
 
 function cfopSolution(useM) {
-  solutions.cfop[useM] ??= Solver.solveCFOP(startState, { allowM: useM, repairCornerTwist: repairMode });
+  solutions.cfop[useM] ??= Solver.solveCFOP(startState, { allowM: useM, repairPhysical: repairMode });
   return solutions.cfop[useM];
 }
 const currentSolution = () => method === 'lbl' ? solutions.lbl : cfopSolution(allowM);
 const rotationCount = sol => sol.totalMoves - sol.faceTurns;
 
-function solve({ repairCornerTwist = false } = {}) {
+function solve({ repairPhysical = false } = {}) {
   invalidate();
   repairMode = false;
-  if (repairCornerTwist) {
-    const lbl = Solver.solveLBL(stickers, { repairCornerTwist: true });
+  if (repairPhysical) {
+    const lbl = Solver.solveLBL(stickers, { repairPhysical: true });
     if (!lbl.ok) {
       showError(lbl);
       paintError.scrollIntoView?.({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
@@ -1349,13 +1354,13 @@ function renderMethod() {
   banner.hidden = !repairMode;
   if (repairMode) {
     const cur = currentSolution();
-    banner.innerHTML = `<strong class="c-head">🔧 Chế độ sửa 1 viên góc bị vặn</strong>` +
-      `Đang giải theo đúng công thức trong tài liệu tới bước cuối để 51/54 ô khớp màu và chỉ còn duy nhất <strong>góc ${esc(cur.repair.slotName)} (${esc(cur.repair.colorNames)})</strong> bị lệch. ` +
-      `Ở tầng Vàng hình dạng mặt trên sẽ lệch đúng 1 góc này — cứ xoay theo từng động tác bên dưới, đến cuối dùng tay vặn nhẹ 1/3 vòng ${esc(cur.repair.directionText)} là xong!`;
+    banner.innerHTML = `<strong class="c-head">🔧 Chế độ sửa khối bị lắp sai / vặn góc</strong>` +
+      `Đang giải theo đúng công thức trong tài liệu để hoàn thành toàn bộ 2 tầng dưới và đạt <strong>${cur.repair.solvedStickers}/54 ô đúng</strong>, chỉ dồn phần sai lên tầng Vàng. ` +
+      `Ở tầng cuối hình dạng mặt Vàng sẽ hơi khác công thức chuẩn — cứ xoay đúng hết các động tác bên dưới, đến cuối làm <strong>${cur.repair.actions.length} thao tác chỉnh tay</strong> là khối hoàn chỉnh 100%!`;
   }
   const saving = lbl.faceTurns - cfop.faceTurns;
   $('compare-note').textContent = repairMode && lbl.allMoves.length === 0
-    ? 'Khối của bạn đã đúng 19/20 viên — không cần xoay thêm công thức nào, chỉ cần vặn tay đúng 1 góc cuối bên dưới:'
+    ? 'Khối của bạn đã hoàn chỉnh phần lớn — không cần xoay thêm công thức nào, chỉ cần chỉnh tay đúng bước cuối bên dưới:'
     : `Khối của bạn: LBL cần ${lbl.faceTurns} nước xoay (+${rotationCount(lbl)} lần đổi cách cầm), ` +
       `CFOP-lite cần ${cfop.faceTurns} nước xoay (+${rotationCount(cfop)} lần đổi cách cầm)` +
       (saving > 0 ? `, ngắn hơn ${saving} nước.` : '.') + ' Chọn cách giải bạn đã học:';
@@ -1451,10 +1456,10 @@ function renderSolution(sol) {
       <header class="stage-head">
         <span class="stage-num" aria-hidden="true">🔧</span>
         <div class="stage-titles">
-          <span class="tag warn stage-label">Bước cuối · Chỉnh bằng tay</span>
-          <h3 id="repair-step-title">Vặn lại góc ${esc(sol.repair.slotName)} (${esc(sol.repair.colorNames)})</h3>
+          <span class="tag warn stage-label">Bước cuối · Chỉnh bằng tay (${sol.repair.solvedStickers}/54 ô đã khớp)</span>
+          <h3 id="repair-step-title">${esc(sol.repair.title)}</h3>
         </div>
-        <span class="tag warn">1/3 vòng · ${esc(sol.repair.directionText)}</span>
+        <span class="tag warn">${esc(sol.repair.badge)}</span>
       </header>
       <p class="stage-summary">${esc(sol.repair.instruction)}</p>
     </article>` : '');
@@ -1500,7 +1505,7 @@ function renderPrint(sol) {
         <div class="print-moves">${block.moves.map(tok => `<span>${esc(MOVE_VI[tok].short)} <code class="m-code">${esc(tok)}</code></span>`).join(' · ')}</div>
       </div>`).join('')}
     </article>`).join('')}${sol.repair ? `<article>
-      <h2>Bước cuối (vặn tay) · Vặn lại góc ${esc(sol.repair.slotName)} (${esc(sol.repair.colorNames)})</h2>
+      <h2>Bước cuối (chỉnh tay) · ${esc(sol.repair.title)}</h2>
       <p>${esc(sol.repair.instruction)}</p>
     </article>` : ''}`;
 }
@@ -1607,7 +1612,8 @@ function drawPlayer(redraw = true) {
   explain.classList.toggle('repair-end', !tok && !!sol.repair);
   if (!tok) {
     if (sol.repair) {
-      explain.innerHTML = `<span class="exp-move"><span class="now-badge">🔧 VẶN GÓC CUỐI</span><strong>51/54 ô đã đúng — chỉ còn 1 góc ${esc(sol.repair.slotName)} bị vặn!</strong></span>
+      const tag = sol.repair.type === 'corner_twist' ? '🔧 VẶN GÓC CUỐI' : '🔧 CHỈNH MẢNH CUỐI';
+      explain.innerHTML = `<span class="exp-move"><span class="now-badge">${tag}</span><strong>${sol.repair.solvedStickers}/54 ô đã đúng — ${esc(sol.repair.title)}!</strong></span>
         <span>${esc(sol.repair.instruction)}</span>`;
       return;
     }
