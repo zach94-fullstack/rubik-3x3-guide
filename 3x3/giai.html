@@ -366,6 +366,14 @@
   .exp-beat-tok.curr { background: #2563eb; border-color: #1d4ed8; color: #fff; }
   .print-beat { display: inline; }
   .print-beat.is-rhythm { display: block; margin: 2pt 0; }
+  .hl-ref {
+    display: inline; padding: 0 3px; border-radius: 4px;
+    border-bottom: 2px dashed #0284c7; background: rgba(2, 132, 199, 0.10);
+    color: inherit; cursor: pointer; font-weight: 700; transition: background 0.12s, color 0.12s;
+  }
+  .hl-ref:hover, .hl-ref:focus-visible, .hl-ref.is-active {
+    background: #0284c7; color: #fff; border-bottom-color: #0369a1; outline: none;
+  }
   .m-pill {
     display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 6px;
     background: var(--background); border: 1px solid var(--border); color: var(--foreground);
@@ -981,6 +989,8 @@ class Cube3DCanvas {
     const axisIdx = 'xyz'.indexOf(slabAxis);
     const slabs = camDir[axisIdx] >= 0 ? [-1, 0, 1] : [1, 0, -1];
     const inset = 0.84;
+    const hlSet = this.opts.highlight?.length ? new Set(this.opts.highlight) : null;
+    let hlVisible = 0;
 
     ctx.beginPath();
     ctx.ellipse(this.w * 0.5, this.h * 0.89, this.w * 0.28, this.h * 0.055, 0, 0, Math.PI * 2);
@@ -1004,9 +1014,10 @@ class Cube3DCanvas {
           };
           const basePts = f.q.map(place);
           const zAvg = (basePts[0][2] + basePts[1][2] + basePts[2][2] + basePts[3][2]) * 0.25;
-          let stickerPts = null, col = null, ch = null;
+          let stickerPts = null, col = null, ch = null, sIdx = -1;
           if (isOuter) {
-            ch = this.state[stickerIdx3D(x, y, z, f.n[0], f.n[1], f.n[2])] || 'X';
+            sIdx = stickerIdx3D(x, y, z, f.n[0], f.n[1], f.n[2]);
+            ch = this.state[sIdx] || 'X';
             col = shadeColor(RGB_COLORS[ch] || RGB_COLORS.X, rn, false);
             stickerPts = f.q.map(v => place([
               f.n[0] ? v[0] : v[0] * inset,
@@ -1014,7 +1025,7 @@ class Cube3DCanvas {
               f.n[2] ? v[2] : v[2] * inset
             ]));
           }
-          polys.push({ zAvg, basePts, stickerPts, col, ch, rn });
+          polys.push({ zAvg, basePts, stickerPts, col, ch, rn, sIdx });
         }
       }
       polys.sort((a, b) => a.zAvg - b.zAvg);
@@ -1030,17 +1041,50 @@ class Cube3DCanvas {
         ctx.lineJoin = 'round';
         ctx.stroke();
         if (p.stickerPts) {
+          const isHl = hlSet ? hlSet.has(p.sIdx) : false;
+          if (isHl) hlVisible++;
           drawRoundedQuad(ctx, p.stickerPts, 0.16);
           ctx.save();
-          if (p.ch === 'X') ctx.globalAlpha = 0.36;
+          if (hlSet && !isHl) ctx.globalAlpha = p.ch === 'X' ? 0.20 : 0.36;
+          else if (p.ch === 'X') ctx.globalAlpha = 0.36;
           ctx.fillStyle = p.col;
           ctx.fill();
           ctx.strokeStyle = p.ch === 'W' ? 'rgba(148,163,184,0.75)' : 'rgba(0,0,0,0.20)';
           ctx.lineWidth = 0.7;
           ctx.stroke();
+          if (isHl) {
+            ctx.globalAlpha = 1;
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 5.4;
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.2;
+            ctx.stroke();
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+          }
           ctx.restore();
         }
       }
+    }
+
+    if (hlSet && hlVisible === 0) {
+      ctx.save();
+      ctx.font = '800 13.5px system-ui, -apple-system, sans-serif';
+      const msg = '↻ Kéo xoay khối để thấy ô đang chọn';
+      const tw = ctx.measureText(msg).width;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+      ctx.beginPath();
+      ctx.roundRect?.((this.w - tw) / 2 - 8, 4, tw + 16, 22, 6);
+      if (!ctx.roundRect) ctx.rect((this.w - tw) / 2 - 8, 4, tw + 16, 22);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(msg, this.w / 2, 15);
+      ctx.restore();
     }
 
     const arrowPaths = this.opts.nextMove && !anim ? moveArrowPaths(this.opts.nextMove, camDir) : null;
@@ -1124,7 +1168,12 @@ class Cube3DCanvas {
   setState(state, opts) {
     this.cancelAnim();
     this.state = state.slice();
-    this.opts = opts || {};
+    this.opts = { highlight: null, ...(opts || {}) };
+    this.draw();
+  }
+
+  setHighlight(indices) {
+    this.opts = { ...this.opts, highlight: indices && indices.length ? indices : null };
     this.draw();
   }
 
@@ -1137,7 +1186,7 @@ class Cube3DCanvas {
   animateMove(stateBefore, moveTok, opts, onDone) {
     this.cancelAnim();
     this.state = stateBefore.slice();
-    this.opts = opts || {};
+    this.opts = { highlight: null, ...(opts || {}) };
     if (!this.ctx || !getMoveAnimSpec(moveTok)) {
       onDone();
       return;
@@ -1516,6 +1565,117 @@ function chunkedPills(block, first, si, bi, beats, meta) {
   }).join('');
 }
 
+const HL_EDGES = [
+  [7, 19], [5, 10], [1, 46], [3, 37],
+  [28, 25], [32, 16], [34, 52], [30, 43],
+  [23, 12], [48, 14], [50, 39], [21, 41]
+];
+const HL_CORNERS = [
+  [8, 9, 20], [2, 45, 11], [0, 36, 47], [6, 18, 38],
+  [29, 26, 15], [35, 17, 51], [33, 53, 42], [27, 44, 24]
+];
+const HL_CENTERS = { U: 4, R: 13, F: 22, D: 31, L: 40, B: 49 };
+const VI_TO_COLOR = { 'Trắng': 'W', 'Vàng': 'Y', 'Đỏ': 'R', 'Cam': 'O', 'Xanh lá': 'G', 'Xanh dương': 'B' };
+const VI_TO_FACE = { 'Trên': 'U', 'Phải': 'R', 'Trước': 'F', 'Đáy': 'D', 'Dưới': 'D', 'Trái': 'L', 'Sau': 'B' };
+const COLOR_RE = '(?:Xanh dương|Xanh lá|Trắng|Vàng|Đỏ|Cam)';
+const FACE_RE = '(?:Trên|Trước|Phải|Trái|Sau|Đáy|Dưới)';
+const HL_SLOTS = {
+  'Trên–Trước–Phải': [8, 9, 20], 'Trên–Sau–Phải': [2, 45, 11],
+  'Trên–Sau–Trái': [0, 36, 47], 'Trên–Trước–Trái': [6, 18, 38],
+  'Đáy–Trước–Phải': [29, 26, 15], 'Dưới–Trước–Phải': [29, 26, 15],
+  'Đáy–Sau–Phải': [35, 17, 51], 'Dưới–Sau–Phải': [35, 17, 51],
+  'Đáy–Sau–Trái': [33, 53, 42], 'Dưới–Sau–Trái': [33, 53, 42],
+  'Đáy–Trước–Trái': [27, 44, 24], 'Dưới–Trước–Trái': [27, 44, 24],
+  'Trên–Trước': [7, 19], 'Trên–Phải': [5, 10], 'Trên–Sau': [1, 46], 'Trên–Trái': [3, 37],
+  'Đáy–Trước': [28, 25], 'Đáy–Phải': [32, 16], 'Đáy–Sau': [34, 52], 'Đáy–Trái': [30, 43],
+  'Trước–Phải': [23, 12], 'Sau–Phải': [48, 14], 'Sau–Trái': [50, 39], 'Trước–Trái': [21, 41],
+  'khe bên Phải': [23, 12], 'khe bên Trái': [21, 41],
+};
+const HL_PATTERN = new RegExp(
+  [
+    `[Ôô] trên của (?:cạnh|cánh) (${COLOR_RE})–(${COLOR_RE})`,
+    `[Ôô] (${COLOR_RE}) của (?:góc) (${COLOR_RE})–(${COLOR_RE})–(${COLOR_RE})`,
+    `[Ôô] (${COLOR_RE}) của (?:cạnh|cánh) (${COLOR_RE})(?:–(${COLOR_RE}))?`,
+    `(?:Góc|góc) (${COLOR_RE})–(${COLOR_RE})–(${COLOR_RE})`,
+    `(?:Cạnh|cạnh|Cánh|cánh) (${COLOR_RE})–(${COLOR_RE})`,
+    `(?:tâm|Tâm) (${COLOR_RE}|${FACE_RE})`,
+    `(?:khe bên Phải|khe bên Trái|(?:Trên|Đáy|Dưới)–(?:Trước|Sau)–(?:Phải|Trái)|(?:Trên|Đáy)–(?:Trước|Phải|Sau|Trái)|(?:Trước|Sau)–(?:Phải|Trái))`
+  ].join('|'),
+  'g'
+);
+
+function findPieceSlots(state, table, codes) {
+  const want = codes.slice().sort().join('');
+  return table.find(slot => slot.map(i => state[i]).sort().join('') === want) ?? null;
+}
+
+function resolveHighlightSpec(spec, state) {
+  if (!spec || !state) return [];
+  const [kind, a, b, c] = spec.split(':');
+  if (kind === 'slot') return HL_SLOTS[a] ?? [];
+  if (kind === 'center-face') return [HL_CENTERS[a]].filter(i => i != null);
+  if (kind === 'center-color') {
+    const idx = Object.values(HL_CENTERS).find(i => state[i] === a);
+    return idx != null ? [idx] : [];
+  }
+  if (kind === 'edge') return findPieceSlots(state, HL_EDGES, [a, b]) ?? [];
+  if (kind === 'edge-top') {
+    const slot = findPieceSlots(state, HL_EDGES, [a, b]);
+    if (!slot) return [];
+    const topIdx = slot.find(i => i < 9);
+    return topIdx != null ? [topIdx] : slot;
+  }
+  if (kind === 'edge-color') {
+    const slot = findPieceSlots(state, HL_EDGES, [b, c]);
+    if (!slot) return [];
+    const idx = slot.find(i => state[i] === a);
+    return idx != null ? [idx] : slot;
+  }
+  if (kind === 'corner') return findPieceSlots(state, HL_CORNERS, [a, b, c]) ?? [];
+  if (kind === 'corner-color') {
+    const slot = findPieceSlots(state, HL_CORNERS, [b, c, spec.split(':')[4]]);
+    if (!slot) return [];
+    const idx = slot.find(i => state[i] === a);
+    return idx != null ? [idx] : slot;
+  }
+  return [];
+}
+
+function linkRefs(text) {
+  let out = '';
+  let last = 0;
+  for (const m of String(text).matchAll(HL_PATTERN)) {
+    out += esc(text.slice(last, m.index));
+    last = m.index + m[0].length;
+    let spec = '';
+    if (m[1] && m[2]) spec = `edge-top:${VI_TO_COLOR[m[1]]}:${VI_TO_COLOR[m[2]]}`;
+    else if (m[3] && m[4] && m[5] && m[6]) spec = `corner-color:${VI_TO_COLOR[m[3]]}:${VI_TO_COLOR[m[4]]}:${VI_TO_COLOR[m[5]]}:${VI_TO_COLOR[m[6]]}`;
+    else if (m[7] && m[8]) spec = `edge-color:${VI_TO_COLOR[m[7]]}:${VI_TO_COLOR[m[8]]}:${VI_TO_COLOR[m[9] ?? m[7]]}`;
+    else if (m[10] && m[11] && m[12]) spec = `corner:${VI_TO_COLOR[m[10]]}:${VI_TO_COLOR[m[11]]}:${VI_TO_COLOR[m[12]]}`;
+    else if (m[13] && m[14]) spec = `edge:${VI_TO_COLOR[m[13]]}:${VI_TO_COLOR[m[14]]}`;
+    else if (m[15]) spec = VI_TO_COLOR[m[15]] ? `center-color:${VI_TO_COLOR[m[15]]}` : `center-face:${VI_TO_FACE[m[15]]}`;
+    else if (HL_SLOTS[m[0]]) spec = `slot:${m[0]}`;
+    out += spec
+      ? `<span class="hl-ref" tabindex="0" data-hl-spec="${esc(spec)}" title="Di chuột hoặc chạm để soi ô này trên khối 3D">${esc(m[0])}</span>`
+      : esc(m[0]);
+  }
+  return out + esc(text.slice(last));
+}
+
+let pinnedHlEl = null;
+function applyRefHighlight(el) {
+  if (!el) {
+    playerCube.setHighlight(null);
+    return;
+  }
+  const indices = resolveHighlightSpec(el.dataset.hlSpec, playerCube.state);
+  playerCube.setHighlight(indices);
+}
+function clearPinnedHighlight() {
+  if (pinnedHlEl) pinnedHlEl.classList.remove('is-active');
+  pinnedHlEl = null;
+}
+
 const lessonHref = guideStep => `./index.html#${guideStep.track}-${guideStep.step}`;
 
 function renderSolution(sol) {
@@ -1529,14 +1689,14 @@ function renderSolution(sol) {
       const chunksHTML = chunkedPills(block, start, si, bi, beats, meta);
       index += block.moves.length;
       const rotation = block.moves.every(tok => MOVE_VI[tok].isRotation);
-      return `<li class="block-card${rotation ? ' rotation' : ''}" data-block="${si}-${bi}">
+      return `<li class="block-card${rotation ? ' rotation' : ''}" data-block="${si}-${bi}" data-start="${start}" data-end="${index}">
         <div class="block-head">
           <strong>${esc(block.title)}</strong>
           ${block.formulaName === block.title ? '' : `<span class="tag purp formula-name">🧩 ${esc(block.formulaName)}</span>`}
           <a class="line-link" href="${lessonHref(block.guideStep)}" title="${esc(block.guideStep.label)}">Bước ${block.guideStep.step}</a>
         </div>
-        <p class="grip"><strong>Cầm lúc đầu</strong> · ${esc(block.grip)}</p>
-        <p class="why">${esc(block.why)}</p>
+        <p class="grip"><strong>Cầm lúc đầu</strong> · ${linkRefs(block.grip)}</p>
+        <p class="why">${linkRefs(block.why)}</p>
         <div class="move-strip">${chunksHTML}</div>
       </li>`;
     }).join('');
@@ -1745,6 +1905,7 @@ function movePlayer(dir) {
 }
 
 function drawPlayer(redraw = true) {
+  clearPinnedHighlight();
   const { sol, meta, beats, frames, step } = player;
   const total = sol.allMoves.length;
   const tok = sol.allMoves[step];
@@ -1815,12 +1976,47 @@ function drawPlayer(redraw = true) {
       <span class="tag purp">🧩 ${esc(block.formulaName)}</span>
     </div>
     ${beatStrip}
-    <span><strong>Cầm lúc đầu</strong> · ${esc(block.grip)}</span>
+    <span><strong>Cầm lúc đầu</strong> · ${linkRefs(block.grip)}</span>
     ${info.isRotation ? '<span class="regrip-banner">🔄 Đổi cách cầm: xoay cả khối trong tay, không vặn lớp nào.</span>' : ''}
     <span class="exp-move"><span class="now-badge">Động tác ${step + 1}/${total}</span><strong>${esc(info.full)}</strong><span class="m-code">${esc(tok)}</span></span>
-    ${note && note !== info.full ? `<span class="now-note">${esc(note)}</span>` : ''}
+    ${note && note !== info.full ? `<span class="now-note">${linkRefs(note)}</span>` : ''}
     <span class="small-muted">${curBeat.rhythm ? `${esc(curBeat.rhythm.name)} (${at.beatOffset + 1}/4) · ` : ''}Nước ${at.offset + 1}/${block.moves.length} trong “${esc(block.title)}”</span>
-    <span class="exp-why">${esc(block.why)}</span>`;
+    <span class="exp-why">${linkRefs(block.why)}</span>`;
+}
+
+for (const host of [$('p-explain'), $('stages')]) {
+  host.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch') return;
+    const ref = event.target.closest?.('.hl-ref');
+    if (ref) applyRefHighlight(ref);
+  });
+  host.addEventListener('pointerout', event => {
+    if (event.pointerType === 'touch') return;
+    const ref = event.target.closest?.('.hl-ref');
+    if (ref && !ref.contains(event.relatedTarget)) applyRefHighlight(pinnedHlEl);
+  });
+  host.addEventListener('focusin', event => {
+    const ref = event.target.closest?.('.hl-ref');
+    if (ref) applyRefHighlight(ref);
+  });
+  host.addEventListener('focusout', event => {
+    const ref = event.target.closest?.('.hl-ref');
+    if (ref) applyRefHighlight(pinnedHlEl);
+  });
+  host.addEventListener('click', event => {
+    const ref = event.target.closest?.('.hl-ref');
+    if (!ref) return;
+    event.stopPropagation();
+    if (pinnedHlEl === ref) {
+      clearPinnedHighlight();
+      playerCube.setHighlight(null);
+    } else {
+      clearPinnedHighlight();
+      pinnedHlEl = ref;
+      ref.classList.add('is-active');
+      applyRefHighlight(ref);
+    }
+  });
 }
 
 $('p-first').onclick = () => seekPlayer(0);
