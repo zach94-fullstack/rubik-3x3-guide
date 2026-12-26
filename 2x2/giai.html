@@ -359,7 +359,7 @@
   .exp-beat-tok.curr { background: #2563eb; border-color: #1d4ed8; color: #fff; }
   .print-beat { margin: 2pt 0; }
   .hl-ref {
-    display: inline; padding: 0 3px; border-radius: 4px;
+    display: inline; padding: 1px 4px; border-radius: 4px;
     border-bottom: 2px dashed #0284c7; background: rgba(2, 132, 199, 0.10);
     color: inherit; cursor: pointer; font-weight: 700; transition: background 0.12s, color 0.12s;
   }
@@ -480,25 +480,48 @@
     .results-layout { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
     .player {
       position: sticky; top: var(--header-height); z-index: 25;
-      padding: 6px 8px; gap: 4px; border-radius: 12px;
+      padding: 8px 10px; gap: 6px; border-radius: 12px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+      max-height: calc(100vh - var(--header-height) - 6px);
+      max-height: calc(100dvh - var(--header-height) - 6px);
+      overflow-y: auto;
     }
-    .player-head { gap: 4px; flex-wrap: nowrap; }
+    .player-head { gap: 6px; flex-wrap: nowrap; align-items: center; }
     .player-head #p-method { display: none; }
     .player-count { font-size: 14px; white-space: nowrap; }
+    #p-compact-btn { padding: 4px 8px; font-size: 13.5px; white-space: nowrap; flex-shrink: 0; }
     .player-stage {
-      display: grid; grid-template-columns: 98px minmax(0, 1fr);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .player .cube-view {
+      display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left;
+    }
+    .player .cube3d-canvas { width: 112px; margin-inline: 0; flex: none; }
+    .player .camera-bar {
+      margin-top: 0; flex-direction: column; align-items: stretch; gap: 5px;
+      flex: 1 1 auto; min-width: 0; max-width: 196px;
+    }
+    .player .view-badge { display: block; text-align: center; font-size: 13.5px; padding: 3px 6px; }
+    .player .reset-camera { font-size: 13.5px; padding: 4px 8px; width: 100%; }
+    .now-action {
+      padding: 10px 12px; font-size: 15px; line-height: 1.5; gap: 6px;
+      max-height: 36vh; overflow-y: auto;
+    }
+    .exp-move { font-size: 15.5px; gap: 5px; }
+    .player.is-compact { padding: 6px 8px; gap: 4px; }
+    .player.is-compact .player-stage {
+      display: grid; grid-template-columns: 92px minmax(0, 1fr);
       gap: 7px; align-items: start;
     }
-    .player .cube3d-canvas { width: 98px; }
-    .player .camera-bar { margin-top: 2px; gap: 4px; }
-    .player .view-badge { display: none; }
-    .player .reset-camera { font-size: 13.5px; padding: 2px 6px; width: 100%; }
-    .now-action {
+    .player.is-compact .cube-view { display: block; text-align: center; }
+    .player.is-compact .cube3d-canvas { width: 92px; margin-inline: auto; }
+    .player.is-compact .camera-bar { margin-top: 2px; flex-direction: row; max-width: none; gap: 4px; }
+    .player.is-compact .view-badge { display: none; }
+    .player.is-compact .now-action {
       padding: 6px 8px; font-size: 13.5px; line-height: 1.32; gap: 3px;
-      max-height: 102px; overflow-y: auto;
+      max-height: 98px;
     }
-    .exp-move { font-size: 14px; gap: 4px; }
+    .player.is-compact .exp-move { font-size: 14px; gap: 4px; }
     .player-controls {
       display: grid; grid-template-columns: 44px 1fr 1.2fr 1fr 44px; gap: 4px;
     }
@@ -509,8 +532,10 @@
     .beat-controls .btn { width: 100%; padding: 4px 4px; font-size: 13.5px; white-space: nowrap; }
     .move-chunk.is-rhythm { width: 100%; }
     .player-kb-hint { display: none; }
-    .stage-card { padding: 10px; }
+    .stage-card { padding: 11px; }
     .stage-titles h3 { font-size: 16.5px; }
+    .block-card { padding: 11px 12px; }
+    .why { line-height: 1.55; }
   }
   @media (max-width: 400px) {
     :root { --cell: 56px; }
@@ -645,6 +670,7 @@
               <span class="tag info" id="p-method"></span>
               <span class="tag good" id="p-beat-cnt">Nhịp 0 / 0</span>
               <strong class="player-count" id="p-cnt">Động tác 0 / 0</strong>
+              <button type="button" class="btn sm mobile-only" id="p-compact-btn" aria-expanded="true" aria-controls="p-explain" title="Thu gọn hoặc mở rộng phần đọc thông tin">⤡ Thu gọn</button>
             </div>
             <div class="player-stage">
               <div id="player-3d"></div>
@@ -1863,15 +1889,15 @@ function drawPlayer(redraw = true) {
     : '';
   explain.innerHTML = `<span class="exp-move"><span class="now-badge">Động tác ${step + 1}/${total}</span><strong>${esc(block.moveNotes[at.offset])}</strong><span class="m-code">${esc(tok)}</span></span>
     ${beatStrip}
+    ${MOVE_VI[tok].isRotation ? '<span class="regrip-banner">🔄 Đổi cách cầm: xoay cả khối trong tay, không vặn lớp nào.</span>' : ''}
+    <span class="exp-why">${linkRefs(block.why)}</span>
+    <span><strong>Cầm lúc đầu</strong> · ${linkRefs(block.grip)}</span>
+    <span class="small-muted">${curBeat.rhythm ? `${esc(curBeat.rhythm.name)} (${at.beatOffset + 1}/4) · ` : ''}Nước ${at.offset + 1}/${block.moves.length} trong “${esc(block.title)}”</span>
     <div class="exp-tags">
       <span class="tag info">${esc(stage.guideStep.label)}</span>
       ${rhythmTag}
       <span class="tag purp">🧩 ${esc(block.formulaName)}</span>
-    </div>
-    <span><strong>Cầm lúc đầu</strong> · ${linkRefs(block.grip)}</span>
-    ${MOVE_VI[tok].isRotation ? '<span class="regrip-banner">🔄 Đổi cách cầm: xoay cả khối trong tay, không vặn lớp nào.</span>' : ''}
-    <span class="small-muted">${curBeat.rhythm ? `${esc(curBeat.rhythm.name)} (${at.beatOffset + 1}/4) · ` : ''}Nước ${at.offset + 1}/${block.moves.length} trong “${esc(block.title)}”</span>
-    <span class="exp-why">${linkRefs(block.why)}</span>`;
+    </div>`;
 }
 
 for (const host of [$('p-explain'), $('stages')]) {
@@ -1909,6 +1935,11 @@ for (const host of [$('p-explain'), $('stages')]) {
   });
 }
 
+$('p-compact-btn').onclick = () => {
+  const compact = $('player').classList.toggle('is-compact');
+  $('p-compact-btn').setAttribute('aria-expanded', String(!compact));
+  $('p-compact-btn').textContent = compact ? '⤢ Mở rộng' : '⤡ Thu gọn';
+};
 $('p-first').onclick = () => seekPlayer(0);
 $('p-prev').onclick = () => movePlayer(-1);
 $('p-next').onclick = () => movePlayer(1);
